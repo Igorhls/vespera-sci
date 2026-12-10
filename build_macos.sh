@@ -39,7 +39,8 @@ pyinstaller --noconfirm --onedir --windowed \
 echo "=== [4/4] Gerando imagem de disco .dmg ==="
 mkdir -p dmg_root
 rm -rf dmg_root/*
-cp -r dist/VesperaSci.app dmg_root/
+# ditto preserva os symlinks internos do bundle (cp -r os converte em cópias e quebra o app)
+ditto dist/VesperaSci.app dmg_root/VesperaSci.app
 ln -s /Applications dmg_root/Applications
 hdiutil create -volname "Vespera Sci" -srcfolder dmg_root -ov -format UDZO dist/VesperaSci-macOS-Intel-x86_64.dmg
 rm -rf dmg_root

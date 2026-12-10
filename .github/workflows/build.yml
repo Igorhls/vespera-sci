@@ -134,7 +134,7 @@ jobs:
       - name: Criar Imagem de Disco (.dmg)
         run: |
           mkdir -p dmg_root
-          cp -r dist/VesperaSci.app dmg_root/
+          ditto dist/VesperaSci.app dmg_root/VesperaSci.app
           ln -s /Applications dmg_root/Applications
           hdiutil create -volname "Vespera Sci" -srcfolder dmg_root -ov -format UDZO dist/VesperaSci-macOS-AppleSilicon-arm64.dmg
           rm -rf dmg_root
