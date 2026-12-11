@@ -9,8 +9,14 @@ import sys
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from core.paths import configurar_logging, diretorio_recursos
-from ui.main_window import VesperaMainWindow
+from core.paths import configurar_logging, diretorio_dados_usuario, diretorio_recursos, executando_empacotado
+
+if executando_empacotado():
+    # O PyInstaller aponta o matplotlib para uma pasta temporária nova a cada execução, o que refaz o
+    # catálogo de fontes do sistema (~10 s) em toda abertura. Precisa vir antes de importar o matplotlib.
+    os.environ["MPLCONFIGDIR"] = os.path.join(diretorio_dados_usuario(), "matplotlib")
+
+from ui.main_window import VesperaMainWindow  # noqa: E402
 
 logger = logging.getLogger("vespera")
 

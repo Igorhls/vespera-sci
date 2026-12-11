@@ -28,7 +28,7 @@
 vespera-sci/
 ├── main.py                         # [Etapa 2] Ponto de entrada da aplicação Desktop (PySide6)
 ├── version.json                    # [Concluído] Versão atual do sistema ("1.0.0")
-├── requirements.txt                # [Concluído] PySide6, matplotlib, pandas, numpy, openpyxl, requests
+├── requirements.txt                # [Concluído] PySide6, matplotlib, pandas, numpy, openpyxl, certifi
 ├── README.md                       # [Concluído] Documentação oficial do Vespera Sci
 ├── VESPERA_SCI_AGENT_CONTEXT.md    # [Concluído] Este documento de referência para agentes de IA
 │

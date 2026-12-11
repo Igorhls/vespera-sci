@@ -30,11 +30,6 @@ from PySide6.QtWidgets import (
 
 from config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
 from config.themes import DEFAULT_CONFIG
-from core.excel_exporter import (
-    gerar_excel_barras_bytes,
-    gerar_excel_dispersao_bytes,
-    gerar_excel_linhas_bytes,
-)
 from core.plot_engine import (
     MODO_DESVIO_ERRO,
     renderizar_grafico_barras,
@@ -1371,6 +1366,13 @@ class VesperaMainWindow(QMainWindow):
             QMessageBox.critical(self, "Erro ao Ler Planilha", str(e))
 
     def _exportar_planilha_excel(self, caminho: str):
+        # Import tardio: o openpyxl só é carregado quando o usuário exporta para Excel
+        from core.excel_exporter import (
+            gerar_excel_barras_bytes,
+            gerar_excel_dispersao_bytes,
+            gerar_excel_linhas_bytes,
+        )
+
         try:
             df = self.table_widget.obter_dataframe_atual()
             meta = self.table_widget.obter_metadados()
