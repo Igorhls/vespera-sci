@@ -8,6 +8,8 @@ from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
+from ui.styles import ACCENT
+
 SVG_ICONS = {
     "app-icon": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="24" height="24">
   <defs>
@@ -96,7 +98,7 @@ SVG_ICONS = {
 }
 
 
-def get_icon(name: str, color: str = "#3b82f6", size: int = 20) -> QIcon:
+def get_icon(name: str, color: str = ACCENT, size: int = 20) -> QIcon:
     """Renderiza um ícone SVG vetorial nítido no tamanho e cor especificados."""
     svg_template = SVG_ICONS.get(name)
     if not svg_template:
@@ -126,7 +128,7 @@ def export_svg_icons():
     for name, svg in SVG_ICONS.items():
         caminho = os.path.join(pasta, f"{name}.svg")
         with open(caminho, "w", encoding="utf-8") as f:
-            f.write(svg.format(color="#3b82f6"))
+            f.write(svg.format(color=ACCENT))
 
 
 if __name__ == "__main__":

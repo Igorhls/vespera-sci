@@ -12,6 +12,7 @@ import pandas as pd
 from PySide6.QtCore import QSettings, QTimer, Qt
 from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QFileDialog,
     QFrame,
@@ -44,7 +45,7 @@ from ui.data_table_widget import DataTableWidget
 from ui.icons import get_icon
 from ui.plot_canvas_widget import PlotCanvasWidget
 from ui.sidebar_controls import SidebarControlsWidget
-from ui.styles import THEME_DARK, THEME_LIGHT, build_qss
+from ui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,7 @@ class VesperaMainWindow(QMainWindow):
 
     def _apply_theme(self):
         tema = THEME_DARK if self.tema_atual == "dark" else THEME_LIGHT
+        QApplication.instance().setPalette(build_palette(tema))
         self.setStyleSheet(build_qss(tema))
 
     def _alternar_tema(self):
@@ -117,7 +119,7 @@ class VesperaMainWindow(QMainWindow):
             self.btn_toggle_theme.setIcon(get_icon("sun", color="#fbbf24", size=17))
             self.btn_toggle_theme.setToolTip("Ativar modo claro")
         else:
-            self.btn_toggle_theme.setIcon(get_icon("moon", color="#6366f1", size=17))
+            self.btn_toggle_theme.setIcon(get_icon("moon", color=ICONE_NEUTRO, size=17))
             self.btn_toggle_theme.setToolTip("Ativar modo escuro")
 
     @staticmethod
@@ -301,7 +303,7 @@ class VesperaMainWindow(QMainWindow):
 
         status_versao = (self.info_versao.get("status") or "").upper()
         selo = (
-            f" <span style='background-color: #3b82f6; color: white; font-size: 10px; font-weight: 700; "
+            f" <span style='background-color: {ACCENT}; color: white; font-size: 10px; font-weight: 700; "
             f"padding: 2px 6px; border-radius: 4px;'>{status_versao}</span>"
             if status_versao
             else ""
@@ -358,7 +360,7 @@ class VesperaMainWindow(QMainWindow):
         header_layout.addStretch()
 
         # Exibição: painéis, configurações, tema e atualizações (somente ícones)
-        def _botao_icone(icone, dica, acao, checavel=False, cor="#3b82f6"):
+        def _botao_icone(icone, dica, acao, checavel=False, cor=ICONE_NEUTRO):
             btn = QPushButton()
             btn.setIcon(get_icon(icone, color=cor, size=17))
             btn.setObjectName("btnIcon")
@@ -379,7 +381,7 @@ class VesperaMainWindow(QMainWindow):
             "sliders", "Configurações e estilo do gráfico (Ctrl+E)", self._alternar_submenu, True
         )
         self.btn_toggle_submenu.setChecked(False)
-        self.btn_toggle_theme = _botao_icone("moon", "Ativar modo escuro", self._alternar_tema, cor="#6366f1")
+        self.btn_toggle_theme = _botao_icone("moon", "Ativar modo escuro", self._alternar_tema)
         self.btn_check_update = _botao_icone("refresh", "Verificar atualizações", self._acionar_verificacao_atualizacao)
 
         root_layout.addWidget(header_frame)
@@ -467,8 +469,8 @@ class VesperaMainWindow(QMainWindow):
         self.btn_modo_dispersao.setObjectName("btnSegmentActive" if self.tipo_grafico_atual == "dispersao" else "btnSegment")
         self.btn_modo_boxplot.setObjectName("btnSegmentActive" if self.tipo_grafico_atual == "boxplot" else "btnSegment")
         for btn in (self.btn_modo_linhas, self.btn_modo_barras, self.btn_modo_dispersao, self.btn_modo_boxplot):
-            # No botão ativo (fundo azul) o ícone precisa ser branco para continuar visível
-            cor = "#ffffff" if btn.objectName() == "btnSegmentActive" else "#3b82f6"
+            # Opção ativa com ícone no azul de destaque; as demais em cinza neutro
+            cor = ACCENT if btn.objectName() == "btnSegmentActive" else ICONE_NEUTRO
             btn.setIcon(get_icon(btn.property("icone_modo"), color=cor, size=16))
             self.style().unpolish(btn)
             self.style().polish(btn)
