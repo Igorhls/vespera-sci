@@ -7,8 +7,8 @@ import logging
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.figure import Figure
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction, QColor, QPainter
+from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtGui import QAction, QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui.icons import get_icon
-from ui.styles import ICONE_NEUTRO
+from ui.styles import ACCENT, ICONE_NEUTRO
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +83,37 @@ class MolduraProporcional(QWidget):
         self.canvas.setGeometry((self.width() - largura) // 2, (self.height() - altura) // 2, largura, altura)
 
 
+class ContornoSelecao(QWidget):
+    """Contorno tracejado sobre o elemento clicado no gráfico. É um widget Qt por cima do canvas:
+    não entra na figura do matplotlib, então nunca aparece nas exportações."""
+
+    def __init__(self, canvas):
+        super().__init__(canvas)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+        self._retangulo = None
+        self.hide()
+
+    def mostrar(self, retangulo):
+        self._retangulo = retangulo
+        self.setGeometry(self.parentWidget().rect())
+        self.setVisible(retangulo is not None)
+        self.raise_()
+        self.update()
+
+    def paintEvent(self, event):
+        if self._retangulo is None:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        caneta = QPen(QColor(ACCENT), 1.5, Qt.DashLine)
+        painter.setPen(caneta)
+        fundo = QColor(ACCENT)
+        fundo.setAlpha(18)
+        painter.setBrush(fundo)
+        painter.drawRoundedRect(self._retangulo.adjusted(-4, -4, 4, 4), 5, 5)
+        painter.end()
+
+
 class PlotCanvasWidget(QWidget):
     """Área direita da aplicação contendo o gráfico Matplotlib interativo e botões de exportação."""
 
@@ -90,6 +121,8 @@ class PlotCanvasWidget(QWidget):
     exportExcelRequested = Signal(str)
     hideRequested = Signal()
     configRequested = Signal()
+    # "eixo_x", "eixo_y", "legenda", "serie" ou "figura": qual parte do gráfico foi clicada
+    elementoSelecionado = Signal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -100,7 +133,78 @@ class PlotCanvasWidget(QWidget):
         self.canvas = CanvasProporcional(self.fig)
         self.toolbar = NavigationToolbar2QT(self.canvas, self)
 
+        # Seleção por clique: o painel de propriedades mostra as opções do elemento clicado
+        self._contorno = ContornoSelecao(self.canvas)
+        self._selecao = None
+        self.canvas.mpl_connect("button_press_event", self._on_clique_grafico)
+        self.canvas.mpl_connect("draw_event", self._on_grafico_redesenhado)
+
         self._build_ui()
+
+    # ------------------------------------------------------------------
+    # Seleção de elementos do gráfico
+    # ------------------------------------------------------------------
+    def _identificar_elemento(self, event):
+        """Devolve (tipo, bbox em pixels do matplotlib) do elemento sob o clique."""
+        renderer = self.canvas.get_renderer()
+        for ax in self.fig.axes:
+            leg = ax.get_legend()
+            if leg is not None and leg.get_visible() and leg.contains(event)[0]:
+                return "legenda", leg.get_window_extent(renderer)
+        for ax in self.fig.axes:
+            for artista in list(ax.patches) + list(ax.lines) + list(ax.collections):
+                if artista.get_visible() and artista.contains(event)[0]:
+                    return "serie", artista.get_window_extent(renderer)
+            for tipo, eixo in (("eixo_y", ax.yaxis), ("eixo_x", ax.xaxis)):
+                caixa = eixo.get_tightbbox(renderer)
+                if caixa is not None and caixa.contains(event.x, event.y):
+                    return tipo, caixa
+        return "figura", None
+
+    def _caixa_atual(self, tipo):
+        """Recalcula a caixa do elemento após um redesenho (a legenda pode ter sido arrastada)."""
+        if not self.fig.axes:
+            return None
+        ax = self.fig.axes[0]
+        renderer = self.canvas.get_renderer()
+        if tipo == "legenda":
+            leg = ax.get_legend()
+            return leg.get_window_extent(renderer) if leg is not None and leg.get_visible() else None
+        if tipo == "eixo_y":
+            return ax.yaxis.get_tightbbox(renderer)
+        if tipo == "eixo_x":
+            return ax.xaxis.get_tightbbox(renderer)
+        return None  # séries são recriadas a cada desenho; a seleção visual é descartada
+
+    def _para_qt(self, caixa):
+        """Converte uma caixa do matplotlib (pixels físicos, origem embaixo) para o canvas Qt."""
+        if caixa is None:
+            return None
+        razao = self.canvas.device_pixel_ratio or 1.0
+        altura = self.fig.bbox.height
+        return QRectF(caixa.x0 / razao, (altura - caixa.y1) / razao, caixa.width / razao, caixa.height / razao)
+
+    def _on_clique_grafico(self, event):
+        # Durante zoom/pan da barra do matplotlib o clique é dela
+        if event.button != 1 or self.toolbar.mode.value:
+            return
+        try:
+            tipo, caixa = self._identificar_elemento(event)
+        except Exception:
+            logger.exception("Falha ao identificar o elemento clicado no gráfico")
+            return
+        self._selecao = tipo
+        self._contorno.mostrar(self._para_qt(caixa))
+        self.elementoSelecionado.emit(tipo)
+
+    def _on_grafico_redesenhado(self, _event):
+        if self._selecao is None:
+            return
+        try:
+            self._contorno.mostrar(self._para_qt(self._caixa_atual(self._selecao)))
+        except Exception:
+            logger.debug("Não foi possível reposicionar o contorno da seleção", exc_info=True)
+            self._contorno.mostrar(None)
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
@@ -180,7 +284,14 @@ class PlotCanvasWidget(QWidget):
         self.lbl_tamanho_figura = QLabel(f"Figura · {largura_mm} × {altura_mm} mm na exportação")
         self.lbl_tamanho_figura.setObjectName("textoSuave")
         self.lbl_tamanho_figura.setToolTip("A prévia é um zoom da figura exportada: proporções de texto e margens são as mesmas")
-        cc_layout.addWidget(self.lbl_tamanho_figura)
+        linha_legenda = QHBoxLayout()
+        linha_legenda.setContentsMargins(0, 0, 0, 0)
+        linha_legenda.addWidget(self.lbl_tamanho_figura)
+        linha_legenda.addStretch()
+        lbl_dica_clique = QLabel("Clique no eixo, na legenda ou nas séries para editá-los")
+        lbl_dica_clique.setObjectName("textoSuave")
+        linha_legenda.addWidget(lbl_dica_clique)
+        cc_layout.addLayout(linha_legenda)
 
         self.moldura_canvas = MolduraProporcional(self.canvas, LARGURA_FIGURA_POL / ALTURA_FIGURA_POL)
         cc_layout.addWidget(self.moldura_canvas, stretch=1)

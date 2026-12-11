@@ -134,9 +134,17 @@ class SidebarControlsWidget(QScrollArea):
 
         header_top = QHBoxLayout()
         header_top.setContentsMargins(0, 0, 0, 0)
-        lbl_presets = QLabel("<b>Propriedades do gráfico</b>")
-        lbl_presets.setStyleSheet("font-size: 14px;")
-        header_top.addWidget(lbl_presets)
+        # Cabeçalho de contexto: muda conforme o elemento clicado no gráfico
+        caixa_titulo = QVBoxLayout()
+        caixa_titulo.setSpacing(0)
+        lbl_selecionado = QLabel("SELECIONADO")
+        lbl_selecionado.setObjectName("textoSuave")
+        lbl_selecionado.setStyleSheet("font-size: 10.5px; letter-spacing: 1px;")
+        self.lbl_contexto = QLabel("<b>Figura</b>")
+        self.lbl_contexto.setStyleSheet("font-size: 15px;")
+        caixa_titulo.addWidget(lbl_selecionado)
+        caixa_titulo.addWidget(self.lbl_contexto)
+        header_top.addLayout(caixa_titulo)
         header_top.addStretch()
 
         self.btn_hide = QPushButton()
@@ -808,6 +816,23 @@ class SidebarControlsWidget(QScrollArea):
 
         l_cores.addStretch()
         self.tab_estilos.addTab(tab_cores, get_icon("palette", size=15), "Cores")
+
+    # Elemento clicado no gráfico → (título do cabeçalho, aba de estilo com as opções dele)
+    CONTEXTOS = {
+        "figura": ("Figura", 0),
+        "eixo_y": ("Eixo Y", 1),
+        "eixo_x": ("Eixo X", 1),
+        "legenda": ("Legenda", 2),
+        "serie": ("Séries e cores", 3),
+    }
+
+    def mostrar_contexto(self, tipo: str):
+        """Mostra as opções do elemento clicado; as demais abas continuam a um clique."""
+        titulo, aba = self.CONTEXTOS.get(tipo, self.CONTEXTOS["figura"])
+        self.lbl_contexto.setText(f"<b>{titulo}</b>")
+        self.tab_estilos.setCurrentIndex(aba)
+        # Volta ao topo: o cabeçalho "Selecionado" e as abas ficam à vista
+        self.verticalScrollBar().setValue(0)
 
     def configurar_modo(self, tipo_grafico: str):
         self._updating_ui = True
