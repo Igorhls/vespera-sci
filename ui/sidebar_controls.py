@@ -112,7 +112,7 @@ class SidebarControlsWidget(QScrollArea):
         self.tipo_grafico = "linhas"
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setMinimumWidth(340)
+        self.setMinimumWidth(320)
 
         self.container = QWidget()
         self.setWidget(self.container)
@@ -127,20 +127,23 @@ class SidebarControlsWidget(QScrollArea):
         # 1. Card Superior: Modelos Rápidos e Importação (Layout Vertical sem cortes)
         # -------------------------------------------------------------------
         top_card = QFrame()
-        top_card.setObjectName("cardPanel")
+        top_card.setObjectName("secaoPainel")
         tc_layout = QVBoxLayout(top_card)
         tc_layout.setContentsMargins(10, 10, 10, 10)
         tc_layout.setSpacing(8)
 
         header_top = QHBoxLayout()
         header_top.setContentsMargins(0, 0, 0, 0)
-        lbl_presets = QLabel("<b>Modelos e Presets</b>")
+        lbl_presets = QLabel("<b>Propriedades do gráfico</b>")
+        lbl_presets.setStyleSheet("font-size: 14px;")
         header_top.addWidget(lbl_presets)
         header_top.addStretch()
 
-        self.btn_hide = QPushButton(" Fechar")
-        self.btn_hide.setIcon(get_icon("x", size=13))
-        self.btn_hide.setToolTip("Fechar Submenu de Configurações")
+        self.btn_hide = QPushButton()
+        self.btn_hide.setObjectName("btnIcon")
+        self.btn_hide.setIcon(get_icon("x", color="#64748b", size=15))
+        self.btn_hide.setToolTip("Ocultar o painel de propriedades (Ctrl+E)")
+        self.btn_hide.setAccessibleName("Ocultar o painel de propriedades")
         self.btn_hide.setCursor(Qt.PointingHandCursor)
         self.btn_hide.clicked.connect(self.hideRequested.emit)
         header_top.addWidget(self.btn_hide)
