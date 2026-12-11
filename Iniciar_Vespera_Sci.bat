@@ -18,7 +18,7 @@ if "%PY%"=="" (
     exit /b 1
 )
 
-%PY% -c "import PySide6, matplotlib, pandas, openpyxl, requests" >nul 2>&1
+%PY% -c "import PySide6, matplotlib, pandas, openpyxl, certifi" >nul 2>&1
 if %errorlevel% neq 0 (
     echo ============================================================
     echo   Instalando dependencias do Vespera Sci pela primeira vez...

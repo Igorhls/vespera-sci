@@ -6,8 +6,8 @@ Suporta dois canais de atualização independentes:
 
 Estratégias de aplicação, conforme o tipo de instalação:
 - Código-fonte com Git (canal dev): git pull --ff-only.
-- Código-fonte sem Git: baixa o pacote, substitui os módulos, remove módulos .py que deixaram de existir
-  e reinstala as dependências se o requirements.txt mudou.
+- Código-fonte sem Git: baixa o pacote, substitui os módulos e remove módulos .py que deixaram de existir.
+  Se o requirements.txt mudou, avisa o usuário para reinstalar as dependências (o app não roda pip sozinho).
 - Executável Windows: extrai a nova versão numa pasta temporária e gera um script que substitui a
   instalação depois que o Vespera Sci fecha (arquivos em uso não podem ser sobrescritos).
 - macOS (.app) ou pasta de instalação sem permissão de escrita: baixa o instalador para Downloads.
@@ -22,13 +22,14 @@ import logging
 import os
 import platform
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 import zipfile
-
-import requests
 
 from core.paths import diretorio_codigo_fonte, diretorio_instalacao, diretorio_recursos, executando_empacotado
 
@@ -165,6 +166,40 @@ def selecionar_asset_release(assets: list, plataforma: str = None, arquitetura: 
     return None
 
 
+class _ErroConexao(Exception):
+    """Falha de rede ao falar com o GitHub (DNS, timeout, TLS...)."""
+
+
+def _contexto_ssl() -> ssl.SSLContext:
+    """Usa os certificados do certifi: no app empacotado o Python não acha os certificados do sistema."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
+def _abrir_url(url: str, headers: dict, timeout: float):
+    """urlopen com os certificados corretos. Levanta HTTPError para respostas fora de 2xx."""
+    req = urllib.request.Request(url, headers=headers)
+    return urllib.request.urlopen(req, timeout=timeout, context=_contexto_ssl())
+
+
+def _requisitar_json(url: str, headers: dict, timeout: float):
+    """GET que devolve (status HTTP, JSON). O JSON vem como None se o corpo não for JSON válido."""
+    try:
+        with _abrir_url(url, headers, timeout) as resp:
+            status, corpo = resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except (urllib.error.URLError, OSError) as e:
+        raise _ErroConexao(str(getattr(e, "reason", e))) from e
+    try:
+        return status, json.loads(corpo)
+    except ValueError:
+        return status, None
+
+
 def _resultado_erro(canal: str, versao_local: str, mensagem: str) -> dict:
     return {"sucesso": False, "canal": canal, "erro": mensagem, "versao_local": versao_local}
 
@@ -190,11 +225,11 @@ def verificar_atualizacao_github(canal: str = "stable", timeout: int = 10) -> di
     if canal == "stable":
         url_release = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/releases/latest"
         try:
-            r = requests.get(url_release, headers=headers, timeout=timeout)
-        except requests.RequestException as e:
+            status, rel = _requisitar_json(url_release, headers, timeout)
+        except _ErroConexao as e:
             return _resultado_erro("stable", versao_local, f"Falha de conexão com o GitHub: {e}")
 
-        if r.status_code == 404:
+        if status == 404:
             return {
                 "sucesso": True,
                 "canal": "stable",
@@ -213,10 +248,9 @@ def verificar_atualizacao_github(canal: str = "stable", timeout: int = 10) -> di
                 "sha_remoto_full": "",
                 "mensagem_commit": "Versão estável atualizada.",
             }
-        if r.status_code != 200:
-            return _resultado_erro("stable", versao_local, f"Resposta inesperada do GitHub (HTTP {r.status_code}).")
+        if status != 200 or not isinstance(rel, dict):
+            return _resultado_erro("stable", versao_local, f"Resposta inesperada do GitHub (HTTP {status}).")
 
-        rel = r.json()
         tag_raw = (rel.get("tag_name") or "").strip()
         tag_clean = tag_raw.lstrip("vV").strip()
         titulo = rel.get("name") or f"Versão {tag_clean}"
@@ -267,12 +301,12 @@ def verificar_atualizacao_github(canal: str = "stable", timeout: int = 10) -> di
     url_version = f"https://raw.githubusercontent.com/{REPO_OWNER}/{REPO_NAME}/{BRANCH}/version.json?t={ts}"
     remoto_ver_info = {}
     try:
-        r_ver = requests.get(url_version, headers=headers, timeout=timeout)
-        if r_ver.status_code == 200:
-            remoto_ver_info = r_ver.json()
-    except requests.RequestException as e:
+        status, dados_ver = _requisitar_json(url_version, headers, timeout)
+    except _ErroConexao as e:
         return _resultado_erro("dev", versao_local, f"Não foi possível conectar ao GitHub: {e}")
-    except ValueError:
+    if status == 200 and isinstance(dados_ver, dict):
+        remoto_ver_info = dados_ver
+    elif status == 200:
         logger.warning("version.json remoto inválido")
 
     url_commit = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/commits/{BRANCH}"
@@ -280,15 +314,15 @@ def verificar_atualizacao_github(canal: str = "stable", timeout: int = 10) -> di
     msg_commit = ""
     data_commit = ""
     try:
-        r_com = requests.get(url_commit, headers=headers, timeout=timeout)
-        if r_com.status_code == 200:
-            c_json = r_com.json()
-            ultimo_sha = c_json.get("sha", "")
-            commit_obj = c_json.get("commit", {})
-            msg_commit = commit_obj.get("message", "").split("\n")[0]
-            data_commit = commit_obj.get("committer", {}).get("date", "")[:10]
-    except (requests.RequestException, ValueError):
+        status, c_json = _requisitar_json(url_commit, headers, timeout)
+    except _ErroConexao:
         logger.warning("Não foi possível consultar o último commit da branch %s", BRANCH, exc_info=True)
+        status, c_json = 0, None
+    if status == 200 and isinstance(c_json, dict):
+        ultimo_sha = c_json.get("sha", "")
+        commit_obj = c_json.get("commit", {})
+        msg_commit = commit_obj.get("message", "").split("\n")[0]
+        data_commit = commit_obj.get("committer", {}).get("date", "")[:10]
 
     versao_remota = remoto_ver_info.get("version", versao_local)
     notas_remotas = remoto_ver_info.get("notes", "")
@@ -324,20 +358,20 @@ def verificar_atualizacao_github(canal: str = "stable", timeout: int = 10) -> di
 
 def _baixar(url: str, destino, report, pct_ini: int = 15, pct_fim: int = 65, sha256_esperado: str = ""):
     """Baixa url para o objeto arquivo destino (stream), validando o SHA-256 quando informado."""
-    resp = requests.get(url, headers={"User-Agent": "VesperaSci-Updater/1.1"}, stream=True, timeout=35)
-    resp.raise_for_status()
-    total_bytes = int(resp.headers.get("content-length", 0))
     baixados = 0
     hasher = hashlib.sha256()
-    for chunk in resp.iter_content(chunk_size=65536):
-        if not chunk:
-            continue
-        destino.write(chunk)
-        hasher.update(chunk)
-        baixados += len(chunk)
-        if total_bytes > 0:
-            pct = pct_ini + int((baixados / total_bytes) * (pct_fim - pct_ini))
-            report(min(pct, pct_fim), f"Baixando pacote... ({baixados // 1024} KB)")
+    with _abrir_url(url, {"User-Agent": "VesperaSci-Updater/1.1"}, timeout=35) as resp:
+        total_bytes = int(resp.headers.get("Content-Length") or 0)
+        while True:
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            destino.write(chunk)
+            hasher.update(chunk)
+            baixados += len(chunk)
+            if total_bytes > 0:
+                pct = pct_ini + int((baixados / total_bytes) * (pct_fim - pct_ini))
+                report(min(pct, pct_fim), f"Baixando pacote... ({baixados // 1024} KB)")
     if sha256_esperado and hasher.hexdigest().lower() != sha256_esperado.lower():
         raise ValueError(
             "O pacote baixado não confere com o SHA-256 publicado na release "
@@ -407,21 +441,12 @@ def _aplicar_pacote_codigo_fonte(origem: str, raiz: str) -> list:
     return removidos
 
 
-def _instalar_dependencias(raiz: str) -> str:
-    res = subprocess.run(
-        [sys.executable, "-m", "pip", "install", "-r", os.path.join(raiz, "requirements.txt")],
-        cwd=raiz,
-        capture_output=True,
-        text=True,
-        timeout=600,
+def _aviso_dependencias() -> str:
+    """O app não instala pacotes sozinho: rodar pip no Python do usuário pode quebrar o ambiente dele."""
+    return (
+        "Atenção: esta atualização mudou as dependências. Antes de reabrir o Vespera Sci, execute "
+        "'Instalar_Vespera_Sci.bat' (Windows) ou 'python -m pip install -r requirements.txt'."
     )
-    if res.returncode != 0:
-        logger.error("pip install falhou: %s", res.stderr)
-        return (
-            "Atenção: não foi possível instalar as novas dependências automaticamente. "
-            "Execute 'Instalar_Vespera_Sci.bat' (ou pip install -r requirements.txt)."
-        )
-    return "Dependências atualizadas."
 
 
 def _gerar_script_windows(origem: str, destino: str, pasta_temp: str) -> str:
@@ -561,8 +586,7 @@ def baixar_e_aplicar_atualizacao(
                 }
             detalhe = res.stdout.strip()
             if _ler_arquivo(os.path.join(raiz, "requirements.txt")) != requisitos_antes:
-                report(80, "Instalando novas dependências...")
-                detalhe += "\n" + _instalar_dependencias(raiz)
+                detalhe += "\n" + _aviso_dependencias()
             report(100, "Atualização concluída com sucesso via Git!")
             return {"sucesso": True, "metodo": "git_pull", "acao_pos": ACAO_REINICIAR, "detalhe": detalhe}
 
@@ -591,8 +615,7 @@ def baixar_e_aplicar_atualizacao(
         if removidos:
             detalhe += f" Módulos obsoletos removidos: {', '.join(removidos)}."
         if _ler_arquivo(os.path.join(raiz, "requirements.txt")) != requisitos_antes:
-            report(92, "Instalando novas dependências...")
-            detalhe += " " + _instalar_dependencias(raiz)
+            detalhe += " " + _aviso_dependencias()
 
         report(100, "Atualização concluída com sucesso!")
         return {"sucesso": True, "metodo": "zip_download", "acao_pos": ACAO_REINICIAR, "detalhe": detalhe}
