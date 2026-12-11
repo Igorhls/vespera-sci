@@ -4,8 +4,9 @@ Suporta renderização direta em Figure/Axes (tanto para exportação quanto par
 e habilita legenda arrastável com o mouse (leg.set_draggable(True)).
 """
 
-import matplotlib.pyplot as plt
+import matplotlib
 import matplotlib.ticker as ticker
+from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 
@@ -22,17 +23,17 @@ def configurar_fonte_matplotlib(fonte_nome: str):
     estar nos rcParams globais (um rc_context temporário não alcançaria esses textos).
     """
     if "Times" in fonte_nome:
-        plt.rcParams["font.serif"] = ["Times New Roman", "Times", "DejaVu Serif", "serif"]
-        plt.rcParams["font.family"] = "serif"
+        matplotlib.rcParams["font.serif"] = ["Times New Roman", "Times", "DejaVu Serif", "serif"]
+        matplotlib.rcParams["font.family"] = "serif"
     elif "Cambria" in fonte_nome:
-        plt.rcParams["font.serif"] = ["Cambria", "Georgia", "serif"]
-        plt.rcParams["font.family"] = "serif"
+        matplotlib.rcParams["font.serif"] = ["Cambria", "Georgia", "serif"]
+        matplotlib.rcParams["font.family"] = "serif"
     elif "Garamond" in fonte_nome:
-        plt.rcParams["font.serif"] = ["Garamond", "Georgia", "serif"]
-        plt.rcParams["font.family"] = "serif"
+        matplotlib.rcParams["font.serif"] = ["Garamond", "Georgia", "serif"]
+        matplotlib.rcParams["font.family"] = "serif"
     else:
-        plt.rcParams["font.sans-serif"] = ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"]
-        plt.rcParams["font.family"] = "sans-serif"
+        matplotlib.rcParams["font.sans-serif"] = ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"]
+        matplotlib.rcParams["font.family"] = "sans-serif"
 
 
 def calcular_passo_ticks_y(pad_min: float, pad_max: float, intervalo_config: float = 0.0) -> float:
@@ -77,7 +78,9 @@ def _formatar_tick_ptbr(val, pos=None):
 
 def _preparar_figura(fig, figsize):
     if fig is None:
-        fig, ax = plt.subplots(figsize=figsize, dpi=200)
+        # Figure direto (sem pyplot): evita carregar o pyplot na abertura e não registra a figura globalmente
+        fig = Figure(figsize=figsize, dpi=200)
+        ax = fig.add_subplot(111)
     else:
         fig.clear()
         ax = fig.add_subplot(111)
