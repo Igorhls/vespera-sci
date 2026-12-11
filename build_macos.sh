@@ -27,7 +27,8 @@ rm -rf AppIcon.iconset
 
 echo "=== [3/4] Compilando Bundle VesperaSci.app via PyInstaller ==="
 # Toda a configuração (dados, exclusões, ícone, Info.plist) fica no VesperaSci.spec, compartilhado com o Windows e o CI
-pyinstaller --noconfirm VesperaSci.spec
+# python3 -m: o script "pyinstaller" pode não estar no PATH quando o pip instala no usuário (~/Library/Python/...)
+python3 -m PyInstaller --noconfirm VesperaSci.spec
 
 echo "=== [4/4] Gerando imagem de disco .dmg ==="
 mkdir -p dmg_root
