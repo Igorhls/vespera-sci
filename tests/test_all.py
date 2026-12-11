@@ -747,5 +747,57 @@ class TestCorrecoesRegressao(unittest.TestCase):
             self.assertEqual(os.listdir(tmp), ["projeto.json"])
 
 
+class TestSelecaoNoGrafico(unittest.TestCase):
+    """Clique no gráfico → painel de propriedades no contexto do elemento clicado."""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        try:
+            from PySide6.QtWidgets import QApplication
+        except ImportError as exc:  # bibliotecas gráficas ausentes na máquina de testes
+            raise unittest.SkipTest(f"Qt indisponível: {exc}")
+        cls.app = QApplication.instance() or QApplication([])
+
+    def _clicar(self, widget, artista):
+        from matplotlib.backend_bases import MouseEvent
+
+        caixa = artista.get_window_extent(widget.canvas.get_renderer())
+        x, y = (caixa.x0 + caixa.x1) / 2, (caixa.y0 + caixa.y1) / 2
+        MouseEvent("button_press_event", widget.canvas, x, y, button=1)._process()
+
+    def test_clique_identifica_serie_legenda_eixo_e_fundo(self):
+        from ui.plot_canvas_widget import PlotCanvasWidget
+
+        widget = PlotCanvasWidget()
+        widget.resize(900, 600)
+        ax = widget.fig.add_subplot(111)
+        ax.bar(["A", "B"], [3, 5], label="Série")
+        ax.legend(loc="upper left")
+        widget.canvas.draw()
+
+        recebidos = []
+        widget.elementoSelecionado.connect(recebidos.append)
+
+        self._clicar(widget, ax.patches[1])
+        self._clicar(widget, ax.get_legend())
+        self._clicar(widget, ax.yaxis.get_ticklabels()[1])
+        self._clicar(widget, ax.xaxis.get_ticklabels()[0])
+        from matplotlib.backend_bases import MouseEvent
+
+        MouseEvent("button_press_event", widget.canvas, 2, 2, button=1)._process()  # canto da figura
+        self.assertEqual(recebidos, ["serie", "legenda", "eixo_y", "eixo_x", "figura"])
+
+    def test_painel_mostra_aba_do_contexto(self):
+        from ui.sidebar_controls import SidebarControlsWidget
+
+        painel = SidebarControlsWidget()
+        for tipo, aba in (("eixo_y", "Eixos"), ("legenda", "Legenda"), ("serie", "Cores"), ("figura", "Estilo")):
+            painel.mostrar_contexto(tipo)
+            self.assertEqual(painel.tab_estilos.tabText(painel.tab_estilos.currentIndex()), aba)
+        painel.mostrar_contexto("eixo_x")
+        self.assertIn("Eixo X", painel.lbl_contexto.text())
+
+
 if __name__ == "__main__":
     unittest.main()

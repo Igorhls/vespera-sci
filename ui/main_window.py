@@ -195,6 +195,12 @@ class VesperaMainWindow(QMainWindow):
         self.sidebar.setVisible(visivel)
         self.btn_toggle_submenu.setChecked(visivel)
 
+    def _mostrar_contexto(self, tipo: str):
+        """Clique no gráfico: abre o painel de propriedades já nas opções do elemento clicado."""
+        if not self.sidebar.isVisible():
+            self._alternar_submenu()
+        self.sidebar.mostrar_contexto(tipo)
+
     def _alternar_tabela(self):
         visivel = not self.table_widget.isVisible()
         self.table_widget.setVisible(visivel)
@@ -481,6 +487,7 @@ class VesperaMainWindow(QMainWindow):
 
         self.plot_widget.seriesVisibilityChanged.connect(self.atualizar_grafico)
         self.plot_widget.exportExcelRequested.connect(self._exportar_planilha_excel)
+        self.plot_widget.elementoSelecionado.connect(self._mostrar_contexto)
 
     def _inicializar_sessao(self):
         self._atualizar_combo_projetos()
