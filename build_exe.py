@@ -12,31 +12,10 @@ def build():
     print("Empacotando Vespera Sci em executável Windows (.exe)...")
     print("=" * 65)
 
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "pyinstaller"])
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements-dev.txt"])
 
-    cmd = [
-        sys.executable,
-        "-m",
-        "PyInstaller",
-        "--noconfirm",
-        "--clean",
-        "--windowed",
-        "--name",
-        "VesperaSci",
-        "--icon",
-        "assets/app_icon.ico",
-        "--add-data",
-        "assets;assets",
-        "--add-data",
-        "version.json;.",
-        "--add-data",
-        "config;config",
-        "--add-data",
-        "core;core",
-        "--add-data",
-        "ui;ui",
-        "main.py",
-    ]
+    # Toda a configuração (dados, exclusões, ícone) fica no VesperaSci.spec, compartilhado com o macOS e o CI
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "VesperaSci.spec"]
 
     subprocess.check_call(cmd)
     print("\n" + "=" * 65)
