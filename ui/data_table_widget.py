@@ -130,14 +130,7 @@ class DataTableWidget(QWidget):
 
         # Sistema de Abas Principal da Área de Dados
         self.tabs = QTabWidget()
-        self.btn_hide = QPushButton()
-        self.btn_hide.setObjectName("btnIcon")
-        self.btn_hide.setIcon(get_icon("x", size=15))
-        self.btn_hide.setToolTip("Ocultar a tabela de dados (Ctrl+T)")
-        self.btn_hide.setAccessibleName("Ocultar a tabela de dados")
-        self.btn_hide.setCursor(Qt.PointingHandCursor)
-        self.btn_hide.clicked.connect(self.hideRequested.emit)
-        self.tabs.setCornerWidget(self.btn_hide, Qt.TopRightCorner)
+        # Ocultar o painel: botão da barra superior ou Ctrl+T
 
         root_layout.addWidget(self.tabs, stretch=1)
 
@@ -156,13 +149,16 @@ class DataTableWidget(QWidget):
         grid_meta.setContentsMargins(10, 8, 10, 8)
         grid_meta.setHorizontalSpacing(8)
         grid_meta.setVerticalSpacing(6)
+        grid_meta.setColumnStretch(1, 1)
+        grid_meta.setColumnStretch(3, 1)
 
-        self.lbl_tit_dia = QLabel("<b>Identificador / Dia:</b>")
+        self.lbl_tit_dia = QLabel("Identificador")
         self.txt_titulo_dia = QLineEdit()
         self.txt_titulo_dia.setPlaceholderText("Ex: Dia 14 de Agosto")
         self.txt_titulo_dia.textChanged.connect(self._on_meta_changed)
 
-        self.lbl_tit_graf = QLabel("<b>Título no Gráfico:</b>")
+        self.lbl_tit_graf = QLabel("Título")
+        self.lbl_tit_graf.setToolTip("Título no gráfico (vazio = sem título)")
         self.txt_titulo_grafico = QLineEdit()
         self.txt_titulo_grafico.setPlaceholderText("Opcional (vazio = sem título)")
         self.txt_titulo_grafico.textChanged.connect(self._on_meta_changed)
@@ -179,9 +175,9 @@ class DataTableWidget(QWidget):
         self.txt_rotulo_y.setPlaceholderText("Texto ao lado do eixo Y (ex: Ta (°C))")
         self.txt_rotulo_y.textChanged.connect(self._on_meta_changed)
 
-        grid_meta.addWidget(QLabel("<b>Eixo X (Abaixo):</b>"), 1, 0)
+        grid_meta.addWidget(QLabel("Eixo X"), 1, 0)
         grid_meta.addWidget(self.txt_rotulo_x, 1, 1)
-        grid_meta.addWidget(QLabel("<b>Eixo Y (Ao Lado):</b>"), 1, 2)
+        grid_meta.addWidget(QLabel("Eixo Y"), 1, 2)
         grid_meta.addWidget(self.txt_rotulo_y, 1, 3)
 
         self.spn_min_y = QDoubleSpinBox()
@@ -205,21 +201,24 @@ class DataTableWidget(QWidget):
         self.spn_intervalo_ticks_y.setToolTip("Espaçamento dos números/ticks no eixo Y (0 = Automático).")
         self.spn_intervalo_ticks_y.valueChanged.connect(self._on_meta_changed)
 
-        grid_meta.addWidget(QLabel("<b>Limites Y:</b>"), 2, 0)
+        grid_meta.addWidget(QLabel("Limites Y"), 2, 0)
         lim_y_layout = QHBoxLayout()
         lim_y_layout.setContentsMargins(0, 0, 0, 0)
         lim_y_layout.setSpacing(6)
-        lim_y_layout.addWidget(QLabel("Mín:"))
-        lim_y_layout.addWidget(self.spn_min_y)
-        lim_y_layout.addWidget(QLabel("Máx:"))
-        lim_y_layout.addWidget(self.spn_max_y)
+        self.spn_min_y.setToolTip("Mínimo do eixo Y")
+        self.spn_max_y.setToolTip("Máximo do eixo Y")
+        lim_y_layout.addWidget(self.spn_min_y, 1)
+        lim_y_layout.addWidget(QLabel("a"))
+        lim_y_layout.addWidget(self.spn_max_y, 1)
         grid_meta.addLayout(lim_y_layout, 2, 1)
 
-        grid_meta.addWidget(QLabel("<b>Passo Ticks (Y):</b>"), 2, 2)
+        rotulo_passo_y = QLabel("Passo Y")
+        rotulo_passo_y.setToolTip("Espaçamento dos ticks no eixo Y")
+        grid_meta.addWidget(rotulo_passo_y, 2, 2)
         grid_meta.addWidget(self.spn_intervalo_ticks_y, 2, 3)
 
         # Controles de Limites X e Ticks X (visíveis no Modo Dispersão)
-        self.lbl_lim_x = QLabel("<b>Limites X:</b>")
+        self.lbl_lim_x = QLabel("Limites X")
         self.spn_min_x = QDoubleSpinBox()
         self.spn_min_x.setRange(-1.0e6, 1.0e6)
         self.spn_min_x.setDecimals(1)
@@ -241,15 +240,17 @@ class DataTableWidget(QWidget):
         self.spn_intervalo_ticks_x.setToolTip("Espaçamento dos números/ticks no eixo X (0 = Automático).")
         self.spn_intervalo_ticks_x.valueChanged.connect(self._on_meta_changed)
 
-        self.lbl_ticks_x = QLabel("<b>Passo Ticks (X):</b>")
+        self.lbl_ticks_x = QLabel("Passo X")
+        self.lbl_ticks_x.setToolTip("Espaçamento dos ticks no eixo X")
         self.widget_lim_x = QWidget()
         lim_x_layout = QHBoxLayout(self.widget_lim_x)
         lim_x_layout.setContentsMargins(0, 0, 0, 0)
         lim_x_layout.setSpacing(6)
-        lim_x_layout.addWidget(QLabel("Mín:"))
-        lim_x_layout.addWidget(self.spn_min_x)
-        lim_x_layout.addWidget(QLabel("Máx:"))
-        lim_x_layout.addWidget(self.spn_max_x)
+        self.spn_min_x.setToolTip("Mínimo do eixo X")
+        self.spn_max_x.setToolTip("Máximo do eixo X")
+        lim_x_layout.addWidget(self.spn_min_x, 1)
+        lim_x_layout.addWidget(QLabel("a"))
+        lim_x_layout.addWidget(self.spn_max_x, 1)
 
         grid_meta.addWidget(self.lbl_lim_x, 3, 0)
         grid_meta.addWidget(self.widget_lim_x, 3, 1)
@@ -266,28 +267,25 @@ class DataTableWidget(QWidget):
         # 2. Configuração de nomes das séries em Modo Barras
         self.grp_rotulos_barras = QFrame()
         self.grp_rotulos_barras.setObjectName("cardPanel")
-        rb_layout = QHBoxLayout(self.grp_rotulos_barras)
+        rb_layout = QGridLayout(self.grp_rotulos_barras)
         rb_layout.setContentsMargins(10, 6, 10, 6)
-        rb_layout.setSpacing(6)
+        rb_layout.setHorizontalSpacing(6)
+        rb_layout.setVerticalSpacing(6)
+        rb_layout.setColumnStretch(1, 1)
+        rb_layout.setColumnStretch(3, 1)
 
-        rb_layout.addWidget(QLabel("<b>Séries:</b>"))
         self.txt_rs1 = QLineEdit("Bosque")
         self.txt_rs2 = QLineEdit("Desvio/p")
         self.txt_rs3 = QLineEdit("Estacionamento")
         self.txt_rs4 = QLineEdit("Desvio/p")
 
-        for lbl_t, w_edit in [
-            ("S1:", self.txt_rs1),
-            ("S2:", self.txt_rs2),
-            ("S3:", self.txt_rs3),
-            ("S4:", self.txt_rs4),
-        ]:
-            rb_layout.addWidget(QLabel(lbl_t))
-            rb_layout.addWidget(w_edit)
+        for i, (lbl_t, w_edit) in enumerate(
+            [("Série 1", self.txt_rs1), ("Desvio 1", self.txt_rs2), ("Série 2", self.txt_rs3), ("Desvio 2", self.txt_rs4)]
+        ):
+            rb_layout.addWidget(QLabel(lbl_t), i // 2, (i % 2) * 2)
+            rb_layout.addWidget(w_edit, i // 2, (i % 2) * 2 + 1)
             w_edit.textChanged.connect(self._on_rotulos_barras_changed)
 
-        rb_layout.addSpacing(6)
-        rb_layout.addWidget(QLabel("<b>Espaço Pares:</b>"))
         self.spn_espaco_subgrupos = QDoubleSpinBox()
         self.spn_espaco_subgrupos.setRange(0.0, 1.50)
         self.spn_espaco_subgrupos.setSingleStep(0.05)
@@ -297,7 +295,8 @@ class DataTableWidget(QWidget):
             "Espaçamento entre os pares/subgrupos de barras (ex: entre Bosque e Estacionamento)."
         )
         self.spn_espaco_subgrupos.valueChanged.connect(self._on_meta_changed)
-        rb_layout.addWidget(self.spn_espaco_subgrupos)
+        rb_layout.addWidget(QLabel("Entre pares"), 2, 0)
+        rb_layout.addWidget(self.spn_espaco_subgrupos, 2, 1)
 
         self.grp_rotulos_barras.setVisible(False)
         layout_dados.addWidget(self.grp_rotulos_barras)
@@ -308,8 +307,8 @@ class DataTableWidget(QWidget):
 
         def _ferramenta(icone, dica, slot):
             btn = QPushButton()
-            btn.setIcon(get_icon(icone, size=17))
-            btn.setObjectName("btnIcon")
+            btn.setIcon(get_icon(icone, size=16))
+            btn.setObjectName("btnFerramenta")
             btn.setToolTip(dica)
             btn.setAccessibleName(dica)
             btn.setCursor(Qt.PointingHandCursor)
@@ -321,9 +320,9 @@ class DataTableWidget(QWidget):
             sep = QFrame()
             sep.setObjectName("separadorBarra")
             sep.setFixedSize(1, 22)
-            hl_table_btns.addSpacing(4)
+            hl_table_btns.addSpacing(2)
             hl_table_btns.addWidget(sep)
-            hl_table_btns.addSpacing(4)
+            hl_table_btns.addSpacing(2)
 
         self.btn_add_row = _ferramenta("rows-plus", "Adicionar linha ao final", self._adicionar_linha)
         self.btn_del_row = _ferramenta("rows-minus", "Remover a linha selecionada", self._remover_linha)
@@ -345,10 +344,11 @@ class DataTableWidget(QWidget):
 
         hl_table_btns.addStretch()
 
-        self.btn_ir_colar = QPushButton("Colar")
-        self.btn_ir_colar.setIcon(get_icon("clipboard", color="#ffffff", size=15))
-        self.btn_ir_colar.setObjectName("btnPrimary")
-        self.btn_ir_colar.setToolTip("Importador guiado — ou cole direto na tabela com Ctrl+V")
+        self.btn_ir_colar = QPushButton()
+        self.btn_ir_colar.setIcon(get_icon("clipboard", size=16))
+        self.btn_ir_colar.setObjectName("btnFerramenta")
+        self.btn_ir_colar.setToolTip("Colar do Excel: importador guiado — ou cole direto na tabela com Ctrl+V")
+        self.btn_ir_colar.setAccessibleName("Colar do Excel")
         self.btn_ir_colar.setCursor(Qt.PointingHandCursor)
         self.btn_ir_colar.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
         hl_table_btns.addWidget(self.btn_ir_colar)
@@ -367,7 +367,7 @@ class DataTableWidget(QWidget):
         self.table.horizontalHeader().sectionDoubleClicked.connect(self._on_header_double_clicked)
         layout_dados.addWidget(self.table, stretch=1)
 
-        self.tabs.addTab(tab_dados, get_icon("table", size=16), "Matriz de Dados")
+        self.tabs.addTab(tab_dados, get_icon("table", size=16), "Dados")
 
         # ===================================================================
         # ABA 2: Resumo Estatístico Descritivo
@@ -400,14 +400,14 @@ class DataTableWidget(QWidget):
 
         layout_stats.addWidget(self.card_stats_container)
 
-        btn_copiar_stats = QPushButton("Copiar Resumo para Área de Transferência")
+        btn_copiar_stats = QPushButton("Copiar resumo")
         btn_copiar_stats.setIcon(get_icon("clipboard", size=16))
         btn_copiar_stats.setCursor(Qt.PointingHandCursor)
         btn_copiar_stats.clicked.connect(self._copiar_resumo_estatistico)
         layout_stats.addWidget(btn_copiar_stats)
 
         layout_stats.addStretch()
-        self.tabs.addTab(tab_stats, get_icon("activity", size=16), "Resumo Estatístico")
+        self.tabs.addTab(tab_stats, get_icon("activity", size=16), "Estatística")
 
         # ===================================================================
         # ABA 3: Calculadora Rápida
@@ -446,7 +446,7 @@ class DataTableWidget(QWidget):
         layout_calc.addWidget(calc_result_card)
 
         layout_calc.addStretch()
-        self.tabs.addTab(tab_calc, get_icon("calculator", size=16), "Calculadora Rápida")
+        self.tabs.addTab(tab_calc, get_icon("calculator", size=16), "Calculadora")
 
         # ===================================================================
         # ABA 4: Importador Direto do Excel
@@ -487,7 +487,7 @@ class DataTableWidget(QWidget):
         self.txt_paste.setMinimumHeight(150)
         layout_paste.addWidget(self.txt_paste, stretch=1)
 
-        btn_aplicar_paste = QPushButton("Aplicar Dados na Tabela Principal")
+        btn_aplicar_paste = QPushButton("Aplicar na tabela")
         btn_aplicar_paste.setIcon(get_icon("check", color="#ffffff", size=16))
         btn_aplicar_paste.setObjectName("btnSuccess")
         btn_aplicar_paste.setCursor(Qt.PointingHandCursor)
@@ -495,7 +495,7 @@ class DataTableWidget(QWidget):
         btn_aplicar_paste.clicked.connect(self._aplicar_colagem_excel)
         layout_paste.addWidget(btn_aplicar_paste)
 
-        self.tabs.addTab(tab_paste, get_icon("clipboard", size=16), "Colar do Excel")
+        self.tabs.addTab(tab_paste, get_icon("clipboard", size=16), "Colar")
 
         # Rótulos para compatibilidade legada
         self.lbl_secao = QLabel()
@@ -665,23 +665,23 @@ class DataTableWidget(QWidget):
         self.spn_intervalo_ticks_x.setVisible(is_dispersao)
 
         if is_linhas:
-            self.lbl_tit_dia.setText("<b>Identificador / Dia:</b>")
+            self.lbl_tit_dia.setText("Identificador")
             self._configurar_botao_renumerar("list-ordered", "Renumerar identificadores (P1, P2, P3...)")
             self.txt_paste.setPlaceholderText("Cole aqui os dados copiados do Excel...")
         elif is_barras:
-            self.lbl_tit_dia.setText("<b>Cabeçalho / Variável:</b>")
+            self.lbl_tit_dia.setText("Variável")
             self._configurar_botao_renumerar("refresh", "Restaurar os dados do modelo TA (substitui a tabela atual)")
             self.txt_paste.setPlaceholderText(
                 "Agosto\t27,32\t2,3\t28,5\t4,87\nDezembro\t28,6\t1,42\t29,4\t2,19"
             )
         elif is_dispersao:
-            self.lbl_tit_dia.setText("<b>Título / Variáveis:</b>")
+            self.lbl_tit_dia.setText("Variáveis")
             self._configurar_botao_renumerar("list-ordered", "Renumerar pontos (P1, P2, P3...)")
             self.txt_paste.setPlaceholderText(
                 "Cole dados de 2 colunas (X e Y) ou 3 colunas (Ponto, X, Y):\n34,2\t35,4\n34,7\t36,4\n34,9\t36,4\n..."
             )
         else:
-            self.lbl_tit_dia.setText("<b>Identificador / Título:</b>")
+            self.lbl_tit_dia.setText("Identificador")
             self._configurar_botao_renumerar("list-ordered", "Renumerar amostras (P1, P2, P3...)")
             self.txt_paste.setPlaceholderText(
                 "Cole colunas de medições contínuas:\nP1\t26,2\t28,5\nP2\t26,5\t29,0\n..."

@@ -177,10 +177,48 @@ def build_qss(theme: dict) -> str:
         border: 1px solid {theme['border_subtle']};
         border-radius: 10px;
     }}
+    /* Barra superior: faixa branca de ponta a ponta */
     QFrame#headerBar {{
         background-color: {theme['bg_card']};
-        border: 1px solid {theme['border_subtle']};
-        border-radius: 10px;
+        border: none;
+        border-bottom: 1px solid {theme['border_subtle']};
+        border-radius: 0px;
+    }}
+    QLabel#textoSuave {{
+        color: {theme['text_muted']};
+        font-size: 12px;
+    }}
+    QLineEdit#campoProjeto {{
+        background: transparent;
+        border: 1px solid transparent;
+        font-size: 13.5px;
+        color: {theme['text_secondary']};
+        padding: 5px 6px;
+    }}
+    QLineEdit#campoProjeto:hover {{
+        border-color: {theme['border_subtle']};
+    }}
+    QLineEdit#campoProjeto:focus {{
+        background: {theme['bg_input']};
+        border-color: {theme['border_focus']};
+        color: {theme['text_primary']};
+    }}
+
+    /* Três áreas: painéis laterais brancos, figura sobre o fundo da janela */
+    QWidget#painelEsquerdo {{
+        background-color: {theme['bg_card']};
+    }}
+    QScrollArea#painelDireito {{
+        background-color: {theme['bg_card']};
+    }}
+    QWidget#painelEsquerdo QTabWidget::pane, QScrollArea#painelDireito QTabWidget::pane {{
+        border: none;
+        border-top: 1px solid {theme['border_subtle']};
+        border-radius: 0px;
+    }}
+    QFrame#areaFigura, QFrame#barraSeries, QFrame#secaoPainel {{
+        background: transparent;
+        border: none;
     }}
 
     QScrollArea {{
@@ -339,6 +377,29 @@ def build_qss(theme: dict) -> str:
     }}
     QPushButton#btnIcon:disabled {{
         background-color: transparent;
+    }}
+    /* Ícones compactos da barra de ferramentas da tabela */
+    QPushButton#btnFerramenta {{
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        padding: 5px;
+    }}
+    QPushButton#btnFerramenta:hover {{
+        background-color: {theme['bg_hover']};
+    }}
+    QPushButton#btnIconMenu {{
+        background-color: transparent;
+        border: 1px solid transparent;
+        padding: 6px 8px;
+    }}
+    QPushButton#btnIconMenu:hover {{
+        background-color: {theme['bg_hover']};
+    }}
+    /* O indicador padrão de menu aparece como um ponto com a folha de estilos; usamos "▾" no texto */
+    QPushButton#btnIconMenu::menu-indicator, QPushButton#btnPrimary::menu-indicator {{
+        image: none;
+        width: 0px;
     }}
     QPushButton#btnMenu {{
         padding-right: 26px;
@@ -500,11 +561,10 @@ def build_qss(theme: dict) -> str:
 
     /* Divisores */
     QSplitter::handle {{
-        background-color: transparent;
-        width: 6px;
+        background-color: {theme['border_subtle']};
     }}
     QSplitter::handle:hover {{
-        background-color: {theme['border_subtle']};
+        background-color: {theme['accent']};
     }}
 
     /* Barra de status */

@@ -1,6 +1,6 @@
 """
 Widget de visualização gráfica interativa (Matplotlib FigureCanvasQTAgg + NavigationToolbar).
-Repaginação visual completa: ícones vetoriais SVG, sem emojis e botões de exportação destacados.
+Área central da nova interface: a figura como folha de papel; a exportação fica no menu "Exportar".
 """
 
 import logging
@@ -8,20 +8,22 @@ import logging
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.figure import Figure
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QAction, QColor, QPainter
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMenu,
     QMessageBox,
-    QPushButton,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
 from ui.icons import get_icon
+from ui.styles import ICONE_NEUTRO
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +66,13 @@ class MolduraProporcional(QWidget):
         self.setMinimumSize(320, int(320 / proporcao))
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
+    def paintEvent(self, event):
+        # Contorno fino em volta da figura: ela parece uma folha sobre o fundo da janela
+        painter = QPainter(self)
+        painter.setPen(QColor(0, 0, 0, 28))
+        painter.drawRect(self.canvas.geometry().adjusted(-1, -1, 0, 0))
+        painter.end()
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         largura = self.width()
@@ -100,14 +109,14 @@ class PlotCanvasWidget(QWidget):
 
         # 1. Barra Superior Integrada: Séries no Gráfico + Dica de Interatividade
         self.frame_series = QFrame()
-        self.frame_series.setObjectName("cardPanel")
+        self.frame_series.setObjectName("barraSeries")
         series_layout = QHBoxLayout(self.frame_series)
         self.series_layout = series_layout
         self.dynamic_chk_series = {}
         series_layout.setContentsMargins(12, 8, 12, 8)
         series_layout.setSpacing(10)
 
-        lbl_vis = QLabel("<b>Séries no Gráfico:</b>")
+        lbl_vis = QLabel("<b>Séries:</b>")
         series_layout.addWidget(lbl_vis)
 
         # Checkboxes modo linhas
@@ -154,32 +163,24 @@ class PlotCanvasWidget(QWidget):
 
         series_layout.addStretch()
 
-        lbl_dica = QLabel(
-            "<span style='color: #64748b; font-size: 11px;'><b>Dica:</b> Arraste a legenda livremente &bull; Barra inferior para zoom e pan</span>"
-        )
-        # A dica pode encolher (ou sumir) para não forçar a largura mínima do painel
-        lbl_dica.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        lbl_dica.setMinimumWidth(0)
-        series_layout.addWidget(lbl_dica, stretch=1)
-
-        # Configurações ficam na barra superior (ícone de controles / Ctrl+E)
-        self.btn_hide = QPushButton()
-        self.btn_hide.setObjectName("btnIcon")
-        self.btn_hide.setIcon(get_icon("x", size=15))
-        self.btn_hide.setToolTip("Ocultar o gráfico (Ctrl+G)")
-        self.btn_hide.setAccessibleName("Ocultar o gráfico")
-        self.btn_hide.setCursor(Qt.PointingHandCursor)
-        self.btn_hide.clicked.connect(self.hideRequested.emit)
-        series_layout.addWidget(self.btn_hide)
+        # Dica de uso vai para o próprio gráfico (aparece ao passar o mouse), sem ocupar a barra
+        self.canvas.setToolTip("Arraste a legenda para posicioná-la · zoom e pan na barra abaixo da figura")
 
         layout.addWidget(self.frame_series)
 
-        # 2. Canvas Principal em Card Moderno
+        # 2. Figura como uma folha de papel sobre o fundo da janela, com o tamanho exportado
         canvas_card = QFrame()
-        canvas_card.setObjectName("cardPanel")
+        canvas_card.setObjectName("areaFigura")
         cc_layout = QVBoxLayout(canvas_card)
-        cc_layout.setContentsMargins(6, 6, 6, 6)
+        cc_layout.setContentsMargins(10, 4, 10, 6)
         cc_layout.setSpacing(6)
+
+        largura_mm = round(LARGURA_FIGURA_POL * 25.4)
+        altura_mm = round(ALTURA_FIGURA_POL * 25.4)
+        self.lbl_tamanho_figura = QLabel(f"Figura · {largura_mm} × {altura_mm} mm na exportação")
+        self.lbl_tamanho_figura.setObjectName("textoSuave")
+        self.lbl_tamanho_figura.setToolTip("A prévia é um zoom da figura exportada: proporções de texto e margens são as mesmas")
+        cc_layout.addWidget(self.lbl_tamanho_figura)
 
         self.moldura_canvas = MolduraProporcional(self.canvas, LARGURA_FIGURA_POL / ALTURA_FIGURA_POL)
         cc_layout.addWidget(self.moldura_canvas, stretch=1)
@@ -187,48 +188,27 @@ class PlotCanvasWidget(QWidget):
 
         layout.addWidget(canvas_card, stretch=1)
 
-        # 4. Barra Inferior de Exportação com Ícones Vetoriais
-        frame_exp = QFrame()
-        frame_exp.setObjectName("cardPanel")
-        exp_layout = QHBoxLayout(frame_exp)
-        exp_layout.setContentsMargins(12, 10, 12, 10)
-        exp_layout.setSpacing(10)
-
-        self.btn_png = QPushButton("Exportar Imagem (PNG/TIFF)")
-        self.btn_png.setToolTip("PNG a 300 DPI ou TIFF a 600 DPI (exigido por vários periódicos)")
-        self.btn_png.setIcon(get_icon("file-image", color="#ffffff", size=16))
-        self.btn_png.setObjectName("btnPrimary")
-        self.btn_png.setCursor(Qt.PointingHandCursor)
-        self.btn_png.setMinimumHeight(36)
-        self.btn_png.clicked.connect(self._exportar_png)
-
-        self.btn_pdf = QPushButton("Vetor PDF (Publicação)")
-        self.btn_pdf.setIcon(get_icon("file-pdf", color="#ffffff", size=16))
-        self.btn_pdf.setObjectName("btnSuccess")
-        self.btn_pdf.setCursor(Qt.PointingHandCursor)
-        self.btn_pdf.setMinimumHeight(36)
-        self.btn_pdf.clicked.connect(self._exportar_pdf)
-
-        self.btn_svg = QPushButton("Vetor SVG")
-        self.btn_svg.setIcon(get_icon("download", size=16))
-        self.btn_svg.setCursor(Qt.PointingHandCursor)
-        self.btn_svg.setMinimumHeight(36)
-        self.btn_svg.clicked.connect(self._exportar_svg)
-
-        self.btn_excel = QPushButton("Planilha Excel (.xlsx)")
-        self.btn_excel.setIcon(get_icon("file-spreadsheet", size=16))
-        self.btn_excel.setCursor(Qt.PointingHandCursor)
-        self.btn_excel.setMinimumHeight(36)
-        self.btn_excel.clicked.connect(self._solicitar_exportacao_excel)
-
-        exp_layout.addWidget(self.btn_png)
-        exp_layout.addWidget(self.btn_pdf)
-        exp_layout.addWidget(self.btn_svg)
-        exp_layout.addWidget(self.btn_excel)
-
-        layout.addWidget(frame_exp)
-
         self._nome_base_padrao = "grafico"
+
+    def criar_menu_exportacao(self, parent=None) -> QMenu:
+        """Menu único de exportação (botão "Exportar" da barra superior)."""
+        menu = QMenu(parent or self)
+        itens = (
+            ("file-pdf", "PDF vetorial", "para publicação e LaTeX", self._exportar_pdf),
+            ("download", "SVG vetorial", "editável no Inkscape / Illustrator", self._exportar_svg),
+            ("file-image", "PNG 300 dpi ou TIFF 600 dpi", "exigido por vários periódicos", self._exportar_png),
+            None,
+            ("file-spreadsheet", "Planilha Excel com gráfico", ".xlsx", self._solicitar_exportacao_excel),
+        )
+        for item in itens:
+            if item is None:
+                menu.addSeparator()
+                continue
+            icone, titulo, detalhe, slot = item
+            acao = QAction(get_icon(icone, color=ICONE_NEUTRO, size=16), f"{titulo}  —  {detalhe}", menu)
+            acao.triggered.connect(slot)
+            menu.addAction(acao)
+        return menu
 
     def definir_nome_base_exportacao(self, nome: str):
         limpo = (nome or "grafico").strip().replace(" ", "_").lower()

@@ -12,10 +12,12 @@ import pandas as pd
 from PySide6.QtCore import QSettings, QTimer, Qt
 from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QApplication,
-    QDialog,
+    QComboBox,
     QFileDialog,
     QFrame,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -23,8 +25,10 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QStatusBar,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -44,7 +48,7 @@ from core.updater import ler_versao_local
 from ui.data_table_widget import DataTableWidget
 from ui.icons import get_icon
 from ui.plot_canvas_widget import PlotCanvasWidget
-from ui.sidebar_controls import SidebarControlsWidget
+from ui.sidebar_controls import ColorButton, SidebarControlsWidget
 from ui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
 
 logger = logging.getLogger(__name__)
@@ -100,6 +104,7 @@ class VesperaMainWindow(QMainWindow):
         try:
             self.settings.setValue("geometry", self.saveGeometry())
             self.settings.setValue("theme", self.tema_atual)
+            self.settings.setValue("splitter_3_paineis", self.splitter.saveState())
         except Exception:
             logger.exception("Falha ao salvar preferências da janela")
         super().closeEvent(event)
@@ -121,6 +126,38 @@ class VesperaMainWindow(QMainWindow):
         else:
             self.btn_toggle_theme.setIcon(get_icon("moon", color=ICONE_NEUTRO, size=17))
             self.btn_toggle_theme.setToolTip("Ativar modo escuro")
+
+    @staticmethod
+    def _permitir_paineis_estreitos(*paineis):
+        """Combos e campos numéricos reservam a largura do maior item/valor possível (nomes longos de
+        modelos, faixas de ±1.000.000), o que impedia os painéis laterais de ficarem estreitos.
+        Aqui eles passam a encolher; a lista do combo continua mostrando o texto completo."""
+        for painel in paineis:
+            for combo in painel.findChildren(QComboBox):
+                combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+                combo.setMinimumContentsLength(6)
+                combo.setMinimumWidth(72)  # o Qt mantém em cache a largura mínima antiga do combo
+                # Sem isso o QFormLayout usa a largura "preferida" (a do item mais longo) como mínimo
+                combo.setSizePolicy(QSizePolicy.Ignored, combo.sizePolicy().verticalPolicy())
+                combo.view().setMinimumWidth(combo.view().sizeHintForColumn(0) + 24)
+            # Botões de cor mostram o nome da série; podem encurtá-lo (a bolinha de cor continua visível)
+            for botao in painel.findChildren(ColorButton):
+                botao.setSizePolicy(QSizePolicy.Ignored, botao.sizePolicy().verticalPolicy())
+                botao.setMinimumWidth(56)
+            for campo in painel.findChildren(QAbstractSpinBox):
+                campo.setMinimumWidth(64)
+            # Títulos e explicações longas quebram linha em vez de alargar o painel
+            for rotulo in painel.findChildren(QLabel):
+                if len(rotulo.text()) > 40:
+                    rotulo.setWordWrap(True)
+            # Grupos e abas seguem a largura do painel em vez da "preferida" (soma dos textos mais longos)
+            for caixa in painel.findChildren(QGroupBox) + painel.findChildren(QTabWidget):
+                caixa.setSizePolicy(QSizePolicy.Ignored, caixa.sizePolicy().verticalPolicy())
+            # Cada item de layout guarda em cache o tamanho antigo do seu widget; updateGeometry() o
+            # descarta e propaga o novo mínimo até o painel
+            for widget in painel.findChildren(QWidget):
+                widget.updateGeometry()
+            painel.updateGeometry()
 
     @staticmethod
     def _separador_vertical():
@@ -154,30 +191,19 @@ class VesperaMainWindow(QMainWindow):
         return menu
 
     def _alternar_submenu(self):
-        if self.submenu_dialog.isVisible():
-            self.submenu_dialog.hide()
-            self.btn_toggle_submenu.setChecked(False)
-        else:
-            geom = self.geometry()
-            self.submenu_dialog.move(geom.x() + 30, geom.y() + 80)
-            self.submenu_dialog.show()
-            self.submenu_dialog.raise_()
-            self.submenu_dialog.activateWindow()
-            self.btn_toggle_submenu.setChecked(True)
+        visivel = not self.sidebar.isVisible()
+        self.sidebar.setVisible(visivel)
+        self.btn_toggle_submenu.setChecked(visivel)
 
     def _alternar_tabela(self):
-        visivel = self.table_widget.isVisible()
-        if visivel and not self.plot_widget.isVisible():
-            return
-        self.table_widget.setVisible(not visivel)
-        self.btn_toggle_table.setChecked(not visivel)
+        visivel = not self.table_widget.isVisible()
+        self.table_widget.setVisible(visivel)
+        self.btn_toggle_table.setChecked(visivel)
 
     def _alternar_grafico(self):
-        visivel = self.plot_widget.isVisible()
-        if visivel and not self.table_widget.isVisible():
-            return
-        self.plot_widget.setVisible(not visivel)
-        self.btn_toggle_plot.setChecked(not visivel)
+        # A figura é a área central e fica sempre visível; Ctrl+G apenas a devolve ao foco
+        self.plot_widget.setVisible(True)
+        self.plot_widget.canvas.setFocus()
 
     def _build_menu(self):
         menubar = self.menuBar()
@@ -248,19 +274,19 @@ class VesperaMainWindow(QMainWindow):
 
         menu_exibir.addSeparator()
 
-        act_sub = QAction("Submenu de Configurações do Gráfico...", self)
+        act_sub = QAction("Painel de Propriedades do Gráfico", self)
         act_sub.setIcon(get_icon("sliders", size=16))
         act_sub.setShortcut(QKeySequence("Ctrl+E"))
         act_sub.triggered.connect(self._alternar_submenu)
         menu_exibir.addAction(act_sub)
 
-        act_table = QAction("Alternar Tabela de Dados", self)
+        act_table = QAction("Painel de Dados", self)
         act_table.setIcon(get_icon("table", size=16))
         act_table.setShortcut(QKeySequence("Ctrl+T"))
         act_table.triggered.connect(self._alternar_tabela)
         menu_exibir.addAction(act_table)
 
-        act_plot = QAction("Alternar Visualizador do Gráfico", self)
+        act_plot = QAction("Focar no Gráfico", self)
         act_plot.setIcon(get_icon("chart-line", size=16))
         act_plot.setShortcut(QKeySequence("Ctrl+G"))
         act_plot.triggered.connect(self._alternar_grafico)
@@ -282,22 +308,27 @@ class VesperaMainWindow(QMainWindow):
         central.setObjectName("centralWidget")
         self.setCentralWidget(central)
         root_layout = QVBoxLayout(central)
-        root_layout.setContentsMargins(10, 8, 10, 8)
-        root_layout.setSpacing(8)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.setSpacing(0)
+
+        # Os três painéis são criados antes da barra superior, que usa o menu de exportação do gráfico
+        self.table_widget = DataTableWidget()
+        self.plot_widget = PlotCanvasWidget()
+        self.sidebar = SidebarControlsWidget()
 
         # -------------------------------------------------------------------
-        # 1. Barra Superior Única: Marca | Tipo de Gráfico | Projeto | Exibição
+        # 1. Barra superior: Marca / Projeto | Tipo de gráfico | Painéis, Salvar, Exportar, Tema
         # -------------------------------------------------------------------
         header_frame = QFrame()
         header_frame.setObjectName("headerBar")
         header_layout = QHBoxLayout(header_frame)
-        header_layout.setContentsMargins(10, 6, 10, 6)
+        header_layout.setContentsMargins(14, 8, 14, 8)
         header_layout.setSpacing(8)
 
         icon_path = os.path.join(diretorio_recursos(), "assets", "app_icon.png")
         if os.path.exists(icon_path):
             lbl_logo = QLabel()
-            pix = QPixmap(icon_path).scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            pix = QPixmap(icon_path).scaled(22, 22, Qt.KeepAspectRatio, Qt.SmoothTransformation)
             lbl_logo.setPixmap(pix)
             header_layout.addWidget(lbl_logo)
 
@@ -312,54 +343,57 @@ class VesperaMainWindow(QMainWindow):
         lbl_brand.setStyleSheet("font-size: 15px;")
         lbl_brand.setToolTip(f"Versão {self.info_versao.get('version', '')}")
         header_layout.addWidget(lbl_brand)
-        header_layout.addSpacing(10)
 
-        # Seletor do tipo de gráfico (segmentado)
+        lbl_barra = QLabel("/")
+        lbl_barra.setObjectName("textoSuave")
+        header_layout.addWidget(lbl_barra)
+
+        # Projeto: nome editável direto na barra + menu com as demais ações
+        self.txt_nome_projeto = QLineEdit()
+        self.txt_nome_projeto.setObjectName("campoProjeto")
+        self.txt_nome_projeto.setPlaceholderText("Nome do projeto...")
+        self.txt_nome_projeto.setToolTip("Nome do projeto atual (clique para renomear)")
+        self.txt_nome_projeto.setMinimumWidth(140)
+        self.txt_nome_projeto.setMaximumWidth(260)
+        header_layout.addWidget(self.txt_nome_projeto, stretch=1)
+
+        self.btn_projetos = QPushButton("▾")
+        self.btn_projetos.setIcon(get_icon("folder", color=ICONE_NEUTRO, size=16))
+        self.btn_projetos.setObjectName("btnIconMenu")
+        self.btn_projetos.setToolTip("Projetos: novo, abrir, modelos prontos, projetos salvos")
+        self.btn_projetos.setAccessibleName("Projetos")
+        self.btn_projetos.setCursor(Qt.PointingHandCursor)
+        self.btn_projetos.setMenu(self._construir_menu_projetos())
+        header_layout.addWidget(self.btn_projetos)
+
+        header_layout.addSpacing(12)
+
+        # Seletor do tipo de gráfico: segmentado sobre um trilho
+        trilho = QFrame()
+        trilho.setObjectName("segmentTrack")
+        trilho_layout = QHBoxLayout(trilho)
+        trilho_layout.setContentsMargins(3, 3, 3, 3)
+        trilho_layout.setSpacing(2)
+
         def _botao_modo(texto, icone, dica, modo):
             btn = QPushButton(texto)
-            btn.setIcon(get_icon(icone, size=16))
+            btn.setIcon(get_icon(icone, color=ICONE_NEUTRO, size=16))
             btn.setProperty("icone_modo", icone)
             btn.setObjectName("btnSegment")
             btn.setToolTip(dica)
             btn.setCursor(Qt.PointingHandCursor)
             btn.clicked.connect(lambda: self._alternar_modo(modo))
-            header_layout.addWidget(btn)
+            trilho_layout.addWidget(btn)
             return btn
 
         self.btn_modo_linhas = _botao_modo("Linhas", "chart-line", "Séries ao longo dos pontos P1–Pn", "linhas")
         self.btn_modo_barras = _botao_modo("Barras", "chart-bar", "Barras agrupadas com média e desvio padrão", "barras")
         self.btn_modo_dispersao = _botao_modo("Dispersão", "chart-scatter", "Dispersão X × Y com regressão linear e R²", "dispersao")
         self.btn_modo_boxplot = _botao_modo("Boxplot", "box-plot", "Distribuição: mediana, quartis e outliers", "boxplot")
-
-        header_layout.addWidget(self._separador_vertical())
-
-        # Projeto: nome, salvar e menu com as demais ações
-        self.txt_nome_projeto = QLineEdit()
-        self.txt_nome_projeto.setPlaceholderText("Nome do projeto...")
-        self.txt_nome_projeto.setToolTip("Nome do projeto atual")
-        self.txt_nome_projeto.setMinimumWidth(140)
-        self.txt_nome_projeto.setMaximumWidth(320)
-        header_layout.addWidget(self.txt_nome_projeto, stretch=1)
-
-        self.btn_salvar_proj = QPushButton("Salvar")
-        self.btn_salvar_proj.setIcon(get_icon("save", color="#ffffff", size=15))
-        self.btn_salvar_proj.setObjectName("btnPrimary")
-        self.btn_salvar_proj.setToolTip("Salvar projeto atual (Ctrl+S)")
-        self.btn_salvar_proj.setCursor(Qt.PointingHandCursor)
-        self.btn_salvar_proj.clicked.connect(self._salvar_projeto)
-        header_layout.addWidget(self.btn_salvar_proj)
-
-        self.btn_projetos = QPushButton("Projetos")
-        self.btn_projetos.setIcon(get_icon("folder", size=15))
-        self.btn_projetos.setObjectName("btnMenu")
-        self.btn_projetos.setToolTip("Novo, abrir, modelos prontos, projetos salvos")
-        self.btn_projetos.setCursor(Qt.PointingHandCursor)
-        self.btn_projetos.setMenu(self._construir_menu_projetos())
-        header_layout.addWidget(self.btn_projetos)
+        header_layout.addWidget(trilho)
 
         header_layout.addStretch()
 
-        # Exibição: painéis, configurações, tema e atualizações (somente ícones)
         def _botao_icone(icone, dica, acao, checavel=False, cor=ICONE_NEUTRO):
             btn = QPushButton()
             btn.setIcon(get_icon(icone, color=cor, size=17))
@@ -374,59 +408,61 @@ class VesperaMainWindow(QMainWindow):
             header_layout.addWidget(btn)
             return btn
 
-        self.btn_toggle_table = _botao_icone("table", "Mostrar/ocultar a tabela de dados (Ctrl+T)", self._alternar_tabela, True)
-        self.btn_toggle_plot = _botao_icone("chart-line", "Mostrar/ocultar o gráfico (Ctrl+G)", self._alternar_grafico, True)
-        header_layout.addWidget(self._separador_vertical())
+        # Painéis laterais (o gráfico, no centro, fica sempre visível)
+        self.btn_toggle_table = _botao_icone("table", "Mostrar/ocultar o painel de dados (Ctrl+T)", self._alternar_tabela, True)
         self.btn_toggle_submenu = _botao_icone(
-            "sliders", "Configurações e estilo do gráfico (Ctrl+E)", self._alternar_submenu, True
+            "sliders", "Mostrar/ocultar o painel de propriedades (Ctrl+E)", self._alternar_submenu, True
         )
-        self.btn_toggle_submenu.setChecked(False)
+        header_layout.addWidget(self._separador_vertical())
         self.btn_toggle_theme = _botao_icone("moon", "Ativar modo escuro", self._alternar_tema)
         self.btn_check_update = _botao_icone("refresh", "Verificar atualizações", self._acionar_verificacao_atualizacao)
+        header_layout.addWidget(self._separador_vertical())
+
+        self.btn_salvar_proj = QPushButton("Salvar")
+        self.btn_salvar_proj.setIcon(get_icon("save", color=ICONE_NEUTRO, size=15))
+        self.btn_salvar_proj.setToolTip("Salvar projeto atual (Ctrl+S)")
+        self.btn_salvar_proj.setCursor(Qt.PointingHandCursor)
+        self.btn_salvar_proj.clicked.connect(self._salvar_projeto)
+        header_layout.addWidget(self.btn_salvar_proj)
+
+        # Exportar: um só botão com todos os formatos (antes eram quatro botões sob o gráfico)
+        self.btn_exportar = QPushButton("Exportar  ▾")
+        self.btn_exportar.setIcon(get_icon("download", color="#ffffff", size=15))
+        self.btn_exportar.setObjectName("btnPrimary")
+        self.btn_exportar.setToolTip("Exportar a figura (PDF, SVG, PNG, TIFF) ou a planilha Excel")
+        self.btn_exportar.setCursor(Qt.PointingHandCursor)
+        self.btn_exportar.setMenu(self.plot_widget.criar_menu_exportacao(self))
+        header_layout.addWidget(self.btn_exportar)
 
         root_layout.addWidget(header_frame)
 
         # -------------------------------------------------------------------
-        # 3. Área Principal Dividida: Tabela de Dados e Gráfico Científico
+        # 2. Três áreas: Dados (esquerda) | Figura (centro) | Propriedades (direita)
         # -------------------------------------------------------------------
+        self.table_widget.setObjectName("painelEsquerdo")
+        self.table_widget.setAttribute(Qt.WA_StyledBackground, True)
+        self.table_widget.setMinimumWidth(300)
+        self.sidebar.setObjectName("painelDireito")
+
         self.splitter = QSplitter(Qt.Horizontal)
-
-        self.table_widget = DataTableWidget()
-        self.plot_widget = PlotCanvasWidget()
-
+        self.splitter.setHandleWidth(1)
         self.splitter.addWidget(self.table_widget)
         self.splitter.addWidget(self.plot_widget)
+        self.splitter.addWidget(self.sidebar)
         self.splitter.setCollapsible(0, True)
-        self.splitter.setCollapsible(1, True)
-        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setCollapsible(1, False)
+        self.splitter.setCollapsible(2, True)
+        self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
-        # Proporção inicial ~40% tabela / 60% gráfico, válida para qualquer largura de janela
-        self.splitter.setSizes([400, 600])
-
-        # Habilitar divisores interativos com auto-ajuste responsivo à tela
-        for i in range(self.splitter.count()):
-            h = self.splitter.handle(i)
-            if h:
-                h.setEnabled(True)
+        self.splitter.setStretchFactor(2, 0)
+        # Proporção inicial: painéis laterais estreitos, figura com o resto
+        self.splitter.setSizes([440, 640, 360])
+        estado = self.settings.value("splitter_3_paineis")
+        if estado is not None:
+            self.splitter.restoreState(estado)
 
         root_layout.addWidget(self.splitter, stretch=1)
-
-        # -------------------------------------------------------------------
-        # 4. Submenu Flutuante Não-Modal de Configurações e Estilo do Gráfico
-        # -------------------------------------------------------------------
-        self.sidebar = SidebarControlsWidget()
-
-        self.submenu_dialog = QDialog(self, Qt.Tool | Qt.WindowCloseButtonHint)
-        self.submenu_dialog.setWindowTitle("Configurações & Estilo do Gráfico — Vespera Sci")
-        icon_path = os.path.join(diretorio_recursos(), "assets", "app_icon.png")
-        if os.path.exists(icon_path):
-            self.submenu_dialog.setWindowIcon(QIcon(icon_path))
-
-        sub_layout = QVBoxLayout(self.submenu_dialog)
-        sub_layout.setContentsMargins(4, 4, 4, 4)
-        sub_layout.addWidget(self.sidebar)
-        self.submenu_dialog.resize(360, 760)
-        self.submenu_dialog.finished.connect(lambda r=0: self.btn_toggle_submenu.setChecked(False))
+        self._permitir_paineis_estreitos(self.table_widget, self.sidebar)
 
         # Barra de status inferior
         self.status_bar = QStatusBar()
@@ -445,8 +481,6 @@ class VesperaMainWindow(QMainWindow):
 
         self.plot_widget.seriesVisibilityChanged.connect(self.atualizar_grafico)
         self.plot_widget.exportExcelRequested.connect(self._exportar_planilha_excel)
-        self.plot_widget.hideRequested.connect(self._alternar_grafico)
-        self.plot_widget.configRequested.connect(self._alternar_submenu)
 
     def _inicializar_sessao(self):
         self._atualizar_combo_projetos()
