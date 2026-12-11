@@ -6,7 +6,7 @@ Execução: py main.py
 import logging
 import os
 import sys
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QFontDatabase, QIcon
 from PySide6.QtWidgets import QApplication
 
 from core.paths import configurar_logging, diretorio_dados_usuario, diretorio_recursos, executando_empacotado
@@ -45,6 +45,8 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("Vespera Sci")
     app.setOrganizationName("VesperaSci")
+    # Fonte nativa do sistema (SF, Segoe UI...): aparência de app do próprio SO e nada a mais no pacote
+    app.setFont(QFontDatabase.systemFont(QFontDatabase.GeneralFont))
 
     icon_path = os.path.join(diretorio_recursos(), "assets", "app_icon.png")
     if os.path.exists(icon_path):
