@@ -9,8 +9,7 @@ set -e
 
 echo "=== [1/4] Instalando dependências de build ==="
 python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements.txt
-python3 -m pip install pyinstaller pillow
+python3 -m pip install -r requirements-dev.txt
 
 echo "=== [2/4] Gerando ícone oficial .icns para o macOS ==="
 mkdir -p AppIcon.iconset
@@ -27,14 +26,8 @@ iconutil -c icns AppIcon.iconset -o assets/app_icon.icns
 rm -rf AppIcon.iconset
 
 echo "=== [3/4] Compilando Bundle VesperaSci.app via PyInstaller ==="
-pyinstaller --noconfirm --onedir --windowed \
-  --name "VesperaSci" \
-  --icon "assets/app_icon.icns" \
-  --add-data "assets:assets" \
-  --add-data "config:config" \
-  --add-data "version.json:." \
-  --osx-bundle-identifier "com.vesperasci.app" \
-  main.py
+# Toda a configuração (dados, exclusões, ícone, Info.plist) fica no VesperaSci.spec, compartilhado com o Windows e o CI
+pyinstaller --noconfirm VesperaSci.spec
 
 echo "=== [4/4] Gerando imagem de disco .dmg ==="
 mkdir -p dmg_root

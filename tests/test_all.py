@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import unittest
+import urllib.error
 import zipfile
 from unittest import mock
 
@@ -409,16 +410,37 @@ class TestUpdaterChannels(unittest.TestCase):
             self._resposta(200, {"sha": "b" * 40, "commit": {"message": "fix", "committer": {"date": "2026-10-28"}}}),
         ]
         with mock.patch("core.updater.ler_versao_local", return_value={"version": "1.0.0", "local_sha": ""}), \
-                mock.patch("core.updater.requests.get", side_effect=respostas):
+                mock.patch("core.updater._requisitar_json", side_effect=respostas):
             res = verificar_atualizacao_github(canal="dev")
         self.assertTrue(res["tem_atualizacao"])
 
     @staticmethod
     def _resposta(status, payload):
-        r = mock.Mock()
-        r.status_code = status
-        r.json.return_value = payload
-        return r
+        """Resposta simulada de _requisitar_json: (status HTTP, JSON)."""
+        return status, payload
+
+    @staticmethod
+    def _download(conteudo: bytes):
+        """Simula a resposta de urlopen usada em _baixar (gerenciador de contexto com read em blocos)."""
+        resp = mock.MagicMock()
+        resp.__enter__.return_value = resp
+        resp.headers = {"Content-Length": str(len(conteudo))}
+        resp.read.side_effect = [conteudo, b""]
+        return resp
+
+    def test_requisitar_json_trata_http_rede_e_json_invalido(self):
+        erro_404 = urllib.error.HTTPError("https://x", 404, "Not Found", {}, None)
+        with mock.patch("core.updater._abrir_url", side_effect=erro_404):
+            self.assertEqual(updater._requisitar_json("https://x", {}, 5), (404, None))
+        with mock.patch("core.updater._abrir_url", side_effect=urllib.error.URLError("sem rede")):
+            with self.assertRaises(updater._ErroConexao):
+                updater._requisitar_json("https://x", {}, 5)
+        resp = self._download(b"<html>")
+        resp.status = 200
+        resp.read.side_effect = None
+        resp.read.return_value = b"<html>"
+        with mock.patch("core.updater._abrir_url", return_value=resp):
+            self.assertEqual(updater._requisitar_json("https://x", {}, 5), (200, None))
 
     def test_verificar_canal_stable_estrutura(self):
         release = {
@@ -430,7 +452,7 @@ class TestUpdaterChannels(unittest.TestCase):
             "zipball_url": "https://api.github.com/zipball/v99.0.0",
             "assets": [],
         }
-        with mock.patch("core.updater.requests.get", return_value=self._resposta(200, release)):
+        with mock.patch("core.updater._requisitar_json", return_value=self._resposta(200, release)):
             res = verificar_atualizacao_github(canal="stable", timeout=8)
         self.assertTrue(res["sucesso"])
         self.assertEqual(res["canal"], "stable")
@@ -439,7 +461,7 @@ class TestUpdaterChannels(unittest.TestCase):
         self.assertEqual(res["download_url"], release["zipball_url"])
 
     def test_verificar_canal_stable_sem_release(self):
-        with mock.patch("core.updater.requests.get", return_value=self._resposta(404, {})):
+        with mock.patch("core.updater._requisitar_json", return_value=self._resposta(404, {})):
             res = verificar_atualizacao_github(canal="stable")
         self.assertTrue(res["sucesso"])
         self.assertFalse(res["tem_atualizacao"])
@@ -449,7 +471,7 @@ class TestUpdaterChannels(unittest.TestCase):
             self._resposta(200, {"version": "1.0.0", "notes": ""}),
             self._resposta(200, {"sha": "a" * 40, "commit": {"message": "feat: x", "committer": {"date": "2026-10-01"}}}),
         ]
-        with mock.patch("core.updater.requests.get", side_effect=respostas):
+        with mock.patch("core.updater._requisitar_json", side_effect=respostas):
             res = verificar_atualizacao_github(canal="dev", timeout=8)
         self.assertTrue(res["sucesso"])
         self.assertEqual(res["canal"], "dev")
@@ -481,11 +503,7 @@ class TestUpdaterChannels(unittest.TestCase):
         self.assertIsNone(selecionar_asset_release(assets, "linux"))
 
     def test_download_com_sha256_divergente_e_rejeitado(self):
-        resp = mock.Mock()
-        resp.headers = {"content-length": "3"}
-        resp.iter_content.return_value = [b"abc"]
-        resp.raise_for_status.return_value = None
-        with mock.patch("core.updater.requests.get", return_value=resp):
+        with mock.patch("core.updater._abrir_url", return_value=self._download(b"abc")):
             with self.assertRaises(ValueError):
                 updater._baixar("https://x", io.BytesIO(), lambda *a: None, sha256_esperado="0" * 64)
 
@@ -496,7 +514,7 @@ class TestUpdaterChannels(unittest.TestCase):
             with mock.patch("core.updater.diretorio_codigo_fonte", return_value=tmp), \
                     mock.patch("core.updater.executando_empacotado", return_value=False), \
                     mock.patch("core.updater.subprocess.run", return_value=falha), \
-                    mock.patch("core.updater.requests.get") as get:
+                    mock.patch("core.updater._abrir_url") as get:
                 res = updater.baixar_e_aplicar_atualizacao(canal="dev")
         self.assertFalse(res["sucesso"])
         get.assert_not_called()
@@ -520,10 +538,7 @@ class TestUpdaterChannels(unittest.TestCase):
             zf.writestr("VesperaSci/VesperaSci.exe", b"novo")
         conteudo = buf.getvalue()
 
-        resp = mock.Mock()
-        resp.headers = {"content-length": str(len(conteudo))}
-        resp.iter_content.return_value = [conteudo]
-        resp.raise_for_status.return_value = None
+        resp = self._download(conteudo)
 
         with tempfile.TemporaryDirectory() as instalacao:
             exe_atual = os.path.join(instalacao, "VesperaSci.exe")
@@ -531,7 +546,7 @@ class TestUpdaterChannels(unittest.TestCase):
                 f.write(b"antigo")
             with mock.patch("core.updater.sys.platform", "win32"), \
                     mock.patch("core.updater.diretorio_instalacao", return_value=instalacao), \
-                    mock.patch("core.updater.requests.get", return_value=resp):
+                    mock.patch("core.updater._abrir_url", return_value=resp):
                 res = updater._atualizar_empacotado("https://x/VesperaSci-Windows-x64.zip", "", lambda *a: None)
             self.assertTrue(res["sucesso"])
             self.assertEqual(res["acao_pos"], updater.ACAO_APLICAR_AO_FECHAR)
