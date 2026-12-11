@@ -204,6 +204,95 @@ def build_qss(theme: dict) -> str:
         color: {theme['text_primary']};
     }}
 
+    /* Marca na barra superior (leva à tela inicial) */
+    QPushButton#btnMarca {{
+        background: transparent;
+        border: none;
+        font-size: 15px;
+        font-weight: 700;
+        padding: 4px 2px;
+        color: {theme['text_primary']};
+    }}
+    QPushButton#btnMarca:hover {{
+        color: {theme['accent']};
+    }}
+    QLabel#textoPagina {{
+        font-size: 13.5px;
+        color: {theme['text_secondary']};
+    }}
+
+    /* Tela inicial */
+    QScrollArea#telaInicial, QWidget#conteudoInicial {{
+        background-color: {theme['bg_window']};
+    }}
+    QLabel#tituloInicial {{
+        font-size: 28px;
+        font-weight: 700;
+    }}
+    QLabel#rotuloSecao {{
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        color: {theme['text_muted']};
+    }}
+    QPushButton#cartaoTipo {{
+        background-color: {theme['bg_card']};
+        border: 1px solid {theme['border_subtle']};
+        border-radius: 12px;
+        text-align: left;
+        padding: 0px;
+    }}
+    QPushButton#cartaoTipo:hover {{
+        border-color: {theme['accent']};
+        background-color: {theme['bg_card']};
+    }}
+    QLabel#seloTipo {{
+        background-color: {theme['accent_soft']};
+        border-radius: 10px;
+    }}
+    QLabel#tituloCartao {{
+        font-size: 15px;
+        font-weight: 600;
+    }}
+    QFrame#listaRecentes {{
+        background-color: {theme['bg_card']};
+        border: 1px solid {theme['border_subtle']};
+        border-radius: 12px;
+    }}
+    QPushButton#itemRecente {{
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid {theme['border_subtle']};
+        border-radius: 0px;
+        text-align: left;
+        padding: 0px;
+    }}
+    QPushButton#itemRecente:hover {{
+        background-color: {theme['bg_hover']};
+    }}
+    QLabel#tituloRecente {{
+        font-size: 14px;
+        font-weight: 500;
+    }}
+    QFrame#avisoAtualizacao {{
+        background-color: {theme['accent_soft']};
+        border: 1px solid {theme['border_subtle']};
+        border-radius: 10px;
+    }}
+    QLabel#textoAviso {{
+        color: {theme['text_primary']};
+    }}
+    QPushButton#btnLink {{
+        background: transparent;
+        border: none;
+        color: {theme['accent']};
+        font-weight: 600;
+        padding: 4px 8px;
+    }}
+    QPushButton#btnLink:hover {{
+        text-decoration: underline;
+    }}
+
     /* Três áreas: painéis laterais brancos, figura sobre o fundo da janela */
     QWidget#painelEsquerdo {{
         background-color: {theme['bg_card']};

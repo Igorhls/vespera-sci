@@ -7,9 +7,12 @@ eliminação total de emojis e barras responsivas sem cortes horizontais.
 import json
 import logging
 import os
+import threading
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
-from PySide6.QtCore import QSettings, QTimer, Qt
+from PySide6.QtCore import QSettings, QTimer, Qt, Signal
 from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
@@ -27,6 +30,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSplitter,
+    QStackedWidget,
     QStatusBar,
     QTabWidget,
     QVBoxLayout,
@@ -48,6 +52,7 @@ from core.updater import ler_versao_local
 from ui.data_table_widget import DataTableWidget
 from ui.icons import get_icon
 from ui.plot_canvas_widget import PlotCanvasWidget
+from ui.home_widget import TelaInicial
 from ui.sidebar_controls import ColorButton, SidebarControlsWidget
 from ui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
 
@@ -56,6 +61,10 @@ logger = logging.getLogger(__name__)
 
 class VesperaMainWindow(QMainWindow):
     """Janela principal do estúdio científico Vespera Sci."""
+
+
+    # Resultado da verificação de atualização feita em outra thread (entregue na thread da interface)
+    _resultadoAtualizacao = Signal(dict)
 
     def __init__(self):
         super().__init__()
@@ -93,6 +102,8 @@ class VesperaMainWindow(QMainWindow):
         self._build_ui()
         self._atualizar_botao_tema()
         self._inicializar_sessao()
+        self._mostrar_inicio()
+        QTimer.singleShot(4000, self._verificar_atualizacao_em_segundo_plano)
 
     def _rotulo_versao(self) -> str:
         versao = self.info_versao.get("version", "")
@@ -194,6 +205,93 @@ class VesperaMainWindow(QMainWindow):
         visivel = not self.sidebar.isVisible()
         self.sidebar.setVisible(visivel)
         self.btn_toggle_submenu.setChecked(visivel)
+
+    # -----------------------------------------------------------------------
+    # Tela inicial e editor
+    # -----------------------------------------------------------------------
+    def _ao_carregar_projeto(self):
+        """Chamado sempre que um projeto/modelo/planilha é carregado: atualiza o seletor e abre o editor."""
+        self._atualizar_botoes_modo()
+        self._mostrar_editor()
+
+    def _mostrar_editor(self):
+        if not hasattr(self, "paginas"):
+            return
+        self.paginas.setCurrentIndex(1)
+        for item in self._itens_so_editor:
+            item.setVisible(True)
+        self.lbl_pagina_inicio.setVisible(False)
+
+    def _mostrar_inicio(self):
+        self.tela_inicial.definir_continuar(self.txt_nome_projeto.text().strip())
+        self.tela_inicial.definir_recentes(self._recentes_para_inicio())
+        self.paginas.setCurrentIndex(0)
+        for item in self._itens_so_editor:
+            item.setVisible(False)
+        self.lbl_pagina_inicio.setVisible(True)
+
+    def _recentes_para_inicio(self, limite: int = 6):
+        """Projetos salvos, do atualizado mais recentemente para o mais antigo."""
+        nomes_tipo = {"linhas": "Linhas", "barras": "Barras", "dispersao": "Dispersão", "boxplot": "Boxplot"}
+
+        def _data(p):
+            try:
+                return datetime.strptime(p.get("atualizado_em", ""), "%d/%m/%Y às %H:%M:%S")
+            except ValueError:
+                return datetime.min
+
+        projetos = self.banco_projetos.get("projetos", {})
+        ordenados = sorted(projetos.items(), key=lambda par: _data(par[1]), reverse=True)[:limite]
+        recentes = []
+        for nome, p in ordenados:
+            data = _data(p)
+            quando = data.strftime("%d/%m/%Y") if data != datetime.min else "sem data"
+            recentes.append((nome, f"{nomes_tipo.get(p.get('tipo_grafico'), 'Linhas')} · salvo em {quando}"))
+        return recentes
+
+    def _novo_grafico_do_tipo(self, tipo: str):
+        """Cartões da tela inicial: projeto em branco do tipo escolhido."""
+        modelos_em_branco = {
+            "barras": "Criar Novo — Barras (Média e Desvio)",
+            "dispersao": "Criar Novo — Dispersão (X vs Y)",
+            "boxplot": "Criar Novo — Boxplot (Distribuição)",
+        }
+        if tipo in modelos_em_branco:
+            self._carregar_preset(modelos_em_branco[tipo])
+        else:
+            self._novo_projeto_em_branco()
+        self._mostrar_editor()
+
+    # -----------------------------------------------------------------------
+    # Atualização verificada em segundo plano (sem travar a janela)
+    # -----------------------------------------------------------------------
+    def _verificar_atualizacao_em_segundo_plano(self):
+        canal = str(self.settings.value("update_channel", "stable"))
+        if canal not in ("stable", "dev"):
+            canal = "stable"
+
+        def _tarefa():
+            try:
+                from core.updater import verificar_atualizacao_github
+
+                resultado = verificar_atualizacao_github(canal=canal, timeout=8)
+            except Exception:
+                logger.debug("Verificação de atualização em segundo plano falhou", exc_info=True)
+                return
+            self._resultadoAtualizacao.emit(resultado)
+
+        # Thread "daemon": se o app fechar no meio da consulta, ela não segura a saída
+        threading.Thread(target=_tarefa, name="verificar-atualizacao", daemon=True).start()
+
+    def _on_resultado_atualizacao(self, resultado: dict):
+        if not resultado.get("tem_atualizacao"):
+            return
+        versao = resultado.get("versao_remota") or resultado.get("sha_remoto") or ""
+        texto = f"Nova versão disponível{f' ({versao})' if versao else ''}. Veja as novidades e atualize quando quiser."
+        self.tela_inicial.mostrar_aviso_atualizacao(texto)
+        self.status_bar.showMessage(texto, 15000)
+        self.btn_check_update.setIcon(get_icon("refresh", color=ACCENT, size=17))
+        self.btn_check_update.setToolTip("Nova versão disponível — clique para ver")
 
     def _mostrar_contexto(self, tipo: str):
         """Clique no gráfico: abre o painel de propriedades já nas opções do elemento clicado."""
@@ -345,14 +443,23 @@ class VesperaMainWindow(QMainWindow):
             if status_versao
             else ""
         )
-        lbl_brand = QLabel(f"<b>Vespera Sci</b>{selo}")
-        lbl_brand.setStyleSheet("font-size: 15px;")
-        lbl_brand.setToolTip(f"Versão {self.info_versao.get('version', '')}")
-        header_layout.addWidget(lbl_brand)
+        # A marca leva de volta à tela inicial
+        self.btn_marca = QPushButton("Vespera Sci")
+        self.btn_marca.setObjectName("btnMarca")
+        self.btn_marca.setCursor(Qt.PointingHandCursor)
+        self.btn_marca.setToolTip(f"Tela inicial · versão {self.info_versao.get('version', '')}")
+        self.btn_marca.clicked.connect(self._mostrar_inicio)
+        header_layout.addWidget(self.btn_marca)
+        if selo:
+            lbl_selo = QLabel(selo)
+            header_layout.addWidget(lbl_selo)
 
         lbl_barra = QLabel("/")
         lbl_barra.setObjectName("textoSuave")
         header_layout.addWidget(lbl_barra)
+        self.lbl_pagina_inicio = QLabel("Início")
+        self.lbl_pagina_inicio.setObjectName("textoPagina")
+        header_layout.addWidget(self.lbl_pagina_inicio)
 
         # Projeto: nome editável direto na barra + menu com as demais ações
         self.txt_nome_projeto = QLineEdit()
@@ -419,10 +526,13 @@ class VesperaMainWindow(QMainWindow):
         self.btn_toggle_submenu = _botao_icone(
             "sliders", "Mostrar/ocultar o painel de propriedades (Ctrl+E)", self._alternar_submenu, True
         )
-        header_layout.addWidget(self._separador_vertical())
+        sep_paineis = self._separador_vertical()
+        header_layout.addWidget(sep_paineis)
         self.btn_toggle_theme = _botao_icone("moon", "Ativar modo escuro", self._alternar_tema)
         self.btn_check_update = _botao_icone("refresh", "Verificar atualizações", self._acionar_verificacao_atualizacao)
-        header_layout.addWidget(self._separador_vertical())
+        sep_acoes = self._separador_vertical()
+        header_layout.addWidget(sep_acoes)
+        self._separadores_editor = [sep_paineis, sep_acoes]
 
         self.btn_salvar_proj = QPushButton("Salvar")
         self.btn_salvar_proj.setIcon(get_icon("save", color=ICONE_NEUTRO, size=15))
@@ -467,7 +577,18 @@ class VesperaMainWindow(QMainWindow):
         if estado is not None:
             self.splitter.restoreState(estado)
 
-        root_layout.addWidget(self.splitter, stretch=1)
+        # Páginas: tela inicial e editor (as duas compartilham a barra superior)
+        self.tela_inicial = TelaInicial()
+        self.paginas = QStackedWidget()
+        self.paginas.addWidget(self.tela_inicial)
+        self.paginas.addWidget(self.splitter)
+        root_layout.addWidget(self.paginas, stretch=1)
+
+        # Itens da barra superior que só fazem sentido com um gráfico aberto
+        self._itens_so_editor = [
+            self.txt_nome_projeto, trilho, self.btn_toggle_table, self.btn_toggle_submenu,
+            self.btn_salvar_proj, self.btn_exportar, *self._separadores_editor,
+        ]
         self._permitir_paineis_estreitos(self.table_widget, self.sidebar)
 
         # Barra de status inferior
@@ -488,6 +609,15 @@ class VesperaMainWindow(QMainWindow):
         self.plot_widget.seriesVisibilityChanged.connect(self.atualizar_grafico)
         self.plot_widget.exportExcelRequested.connect(self._exportar_planilha_excel)
         self.plot_widget.elementoSelecionado.connect(self._mostrar_contexto)
+
+        self.tela_inicial.novoGrafico.connect(self._novo_grafico_do_tipo)
+        self.tela_inicial.abrirProjetoSalvo.connect(self._carregar_projeto_salvo)
+        self.tela_inicial.continuarEdicao.connect(self._mostrar_editor)
+        self.tela_inicial.abrirArquivo.connect(self._abrir_arquivo_projeto)
+        self.tela_inicial.abrirModelos.connect(self._abrir_galeria_modelos)
+        self.tela_inicial.importarPlanilha.connect(self._importar_planilha)
+        self.tela_inicial.verNovidades.connect(self._acionar_verificacao_atualizacao)
+        self._resultadoAtualizacao.connect(self._on_resultado_atualizacao)
 
     def _inicializar_sessao(self):
         self._atualizar_combo_projetos()
@@ -678,7 +808,7 @@ class VesperaMainWindow(QMainWindow):
         self.table_widget.carregar_dados_e_meta(
             self.tipo_grafico_atual, df_alvo, titulo_dia, titulo_grafico, min_y, max_y, cfg
         )
-        self._atualizar_botoes_modo()
+        self._ao_carregar_projeto()
         self.atualizar_grafico()
 
     def _aplicar_projeto_dict(self, proj_dict: dict):
@@ -741,7 +871,7 @@ class VesperaMainWindow(QMainWindow):
         self.sidebar.carregar_config(cfg, tipo)
         self.plot_widget.carregar_estado_series(cfg)
         self.table_widget.carregar_dados_e_meta(tipo, df_alvo, titulo_dia, titulo_grafico, min_y, max_y, cfg)
-        self._atualizar_botoes_modo()
+        self._ao_carregar_projeto()
         self.atualizar_grafico()
 
     def _on_sidebar_config_changed(self):
@@ -1084,7 +1214,7 @@ class VesperaMainWindow(QMainWindow):
         self.nome_projeto_atual = "Novo Experimento"
         self.txt_nome_projeto.setText("Novo Experimento")
         self.table_widget.iniciar_em_branco()
-        self._atualizar_botoes_modo()
+        self._ao_carregar_projeto()
         self._atualizar_titulo_janela()
         self.atualizar_grafico()
         self.status_bar.showMessage("Novo projeto em branco pronto.")
@@ -1351,7 +1481,7 @@ class VesperaMainWindow(QMainWindow):
                     33.0,
                     cfg,
                 )
-                self._atualizar_botoes_modo()
+                self._ao_carregar_projeto()
                 self.atualizar_grafico()
                 self.status_bar.showMessage(f"Planilha '{os.path.basename(caminho)}' importada com sucesso (Linhas).")
             elif len(df_up.columns) in (2, 3):
@@ -1394,7 +1524,7 @@ class VesperaMainWindow(QMainWindow):
                     min_x=min_x,
                     max_x=max_x,
                 )
-                self._atualizar_botoes_modo()
+                self._ao_carregar_projeto()
                 self.atualizar_grafico()
                 self.status_bar.showMessage(f"Planilha '{os.path.basename(caminho)}' importada com sucesso (Dispersão X vs Y).")
             else:

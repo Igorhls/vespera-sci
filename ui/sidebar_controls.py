@@ -192,6 +192,10 @@ class SidebarControlsWidget(QScrollArea):
         vl_imp.addWidget(btn_imp_xlsx)
         vl_imp.addWidget(btn_imp_json)
         tc_layout.addLayout(vl_imp)
+        # Modelos, importar e abrir ficam na tela inicial e no menu de projetos; o painel mostra só
+        # as propriedades do gráfico. Os controles continuam existindo para manter os sinais.
+        for controle in (self.cmb_presets, btn_imp_xlsx, btn_imp_json):
+            controle.setVisible(False)
 
         # Radio buttons ocultos para manter compatibilidade legada
         self.rb_linhas = QRadioButton("Linhas")
