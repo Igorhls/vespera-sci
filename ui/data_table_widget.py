@@ -210,12 +210,14 @@ class DataTableWidget(QWidget):
         lim_y_layout.addWidget(self.spn_min_y, 1)
         lim_y_layout.addWidget(QLabel("a"))
         lim_y_layout.addWidget(self.spn_max_y, 1)
-        grid_meta.addLayout(lim_y_layout, 2, 1)
+        # Limites ocupam a linha inteira: com o painel estreito, min/max dividindo a coluna com o Passo
+        # ficavam sem espaço para mostrar o valor ao lado das setas
+        grid_meta.addLayout(lim_y_layout, 2, 1, 1, 3)
 
         rotulo_passo_y = QLabel("Passo Y")
         rotulo_passo_y.setToolTip("Espaçamento dos ticks no eixo Y")
-        grid_meta.addWidget(rotulo_passo_y, 2, 2)
-        grid_meta.addWidget(self.spn_intervalo_ticks_y, 2, 3)
+        grid_meta.addWidget(rotulo_passo_y, 3, 0)
+        grid_meta.addWidget(self.spn_intervalo_ticks_y, 3, 1)
 
         # Controles de Limites X e Ticks X (visíveis no Modo Dispersão)
         self.lbl_lim_x = QLabel("Limites X")
@@ -252,8 +254,8 @@ class DataTableWidget(QWidget):
         lim_x_layout.addWidget(QLabel("a"))
         lim_x_layout.addWidget(self.spn_max_x, 1)
 
-        grid_meta.addWidget(self.lbl_lim_x, 3, 0)
-        grid_meta.addWidget(self.widget_lim_x, 3, 1)
+        grid_meta.addWidget(self.lbl_lim_x, 4, 0)
+        grid_meta.addWidget(self.widget_lim_x, 4, 1, 1, 3)
         grid_meta.addWidget(self.lbl_ticks_x, 3, 2)
         grid_meta.addWidget(self.spn_intervalo_ticks_x, 3, 3)
 
