@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0-dev.3",
-  "status": "Dev",
+  "version": "1.1.0",
+  "status": "Beta",
   "release_date": "2026-12-12",
   "repo": "Igorhls/vespera-sci",
   "branch": "main",
-  "notes": "Vespera Sci v1.1.0-dev.3 (Canal Dev) — Nova interface: tela inicial com projetos recentes e modelos, layout em três áreas (dados, figura e propriedades fixas), clique no gráfico abre as opções do elemento, botão único Exportar (PDF, SVG, PNG/TIFF, Excel) e nova identidade visual com tema escuro. Abertura mais rápida, verificação de atualização em segundo plano e atualizador sem dependência do requests (as novas dependências agora são avisadas em vez de instaladas automaticamente)."
+  "notes": "Vespera Sci v1.1.0 (Beta) — Nova interface: tela inicial com projetos recentes e modelos, layout em três áreas (dados, figura e propriedades), clique no gráfico abre as opções do elemento, botão único Exportar (PDF, SVG, PNG/TIFF 600 DPI, Excel) e tema claro/escuro renovado. Gráfico responsivo sem alterar o tamanho exportado, barras com barras de erro, intervalo de confiança da regressão pela distribuição t, colagem que preserva decimais (com confirmação para corrigir escala), projetos salvos na pasta de dados do usuário e abertura mais rápida. Atualizador com verificação SHA-256, atualização em segundo plano e canais Estável e Dev."
 }
