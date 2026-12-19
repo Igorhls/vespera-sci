@@ -16,8 +16,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.icons import get_icon
-from ui.styles import ACCENT
+from vespera.gui.icons import get_icon
+from vespera.gui.styles import ACCENT
 
 TIPOS_GRAFICO = (
     ("barras", "Barras", "chart-bar", "Médias com desvio padrão, valores e hachuras"),

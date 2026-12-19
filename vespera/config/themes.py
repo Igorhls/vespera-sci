@@ -254,6 +254,11 @@ DEFAULT_CONFIG = {
     "intervalo_ticks_x": 0.0,
     "min_x_dispersao": None,
     "max_x_dispersao": None,
+    # Boxplot
+    "largura_box": 0.5,
+    "mostrar_medias": True,
+    "mostrar_outliers": True,
+    "mostrar_pontos_jitter": False,
     "show_pontos_dispersao": True,
     "show_reta_dispersao": True,
     "show_r2_dispersao": True,

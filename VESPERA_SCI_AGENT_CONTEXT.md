@@ -24,53 +24,30 @@
 
 ## 2. Arquitetura de Diretórios (`vespera-sci`)
 
+Desde a 1.2.0 o código fica no pacote `vespera/` (antes: pastas `core/`, `ui/` e `config/` na raiz; o atualizador
+remove essas pastas antigas ao instalar a versão nova).
+
 ```text
 vespera-sci/
-├── main.py                         # [Etapa 2] Ponto de entrada da aplicação Desktop (PySide6)
-├── version.json                    # [Concluído] Versão atual do sistema ("1.0.0")
-├── requirements.txt                # [Concluído] PySide6, matplotlib, pandas, numpy, openpyxl, certifi
-├── README.md                       # [Concluído] Documentação oficial do Vespera Sci
-├── VESPERA_SCI_AGENT_CONTEXT.md    # [Concluído] Este documento de referência para agentes de IA
-│
-├── config/
-│   ├── __init__.py                 # [Concluído]
-│   ├── presets.py                  # [Concluído] Dados pré-definidos (Dias 14, 16, 19 Ago + TA Barras)
-│   └── themes.py                   # [Concluído] Paletas, Fontes, Coordenadas de Legenda e DEFAULT_CONFIG
-│
-├── core/
-│   ├── __init__.py                 # [Concluído]
-│   ├── sanitizer.py                # [Concluído] Limpeza de dados colados do Excel, formatação PT-BR e estatísticas
-│   ├── plot_engine.py              # [Concluído] Renderização Matplotlib (Linhas e Barras) com leg.set_draggable(True)
-│   ├── excel_exporter.py           # [Concluído] Geração de planilhas .xlsx com gráficos nativos (openpyxl)
-│   ├── project_manager.py          # [Concluído] Leitura/Gravação de projetos (.vespera / .json)
-│   └── updater.py                  # [Etapa 3] Cliente de atualização automática via GitHub (Igorhls/vespera-sci)
-│
-└── ui/
-    ├── __init__.py                 # [Concluído]
-    ├── main_window.py              # [Etapa 2] Janela Principal (Menus, Barra de Projetos, Splitters)
-    ├── sidebar_controls.py         # [Etapa 2] Painel lateral de estilo (Fontes, Cores, Bordas, Ticks, Legenda)
-    ├── data_table_widget.py        # [Etapa 2] Tabela interativa com colagem rápida do Excel e calculadora
-    ├── plot_canvas_widget.py       # [Etapa 2] FigureCanvasQTAgg interativo com barra de navegação/exportação
-    └── update_dialog.py            # [Etapa 3] Modal de verificação e progresso de atualização do GitHub
+├── main.py                 # Entrada: chama vespera.cli.main (sem argumentos ou com um arquivo, abre a janela)
+├── version.json            # Versão (SemVer; canal Dev usa X.Y.Z-dev.N). pyproject.toml acompanha (PEP 440)
+├── VesperaSci.spec         # PyInstaller: VesperaSci.exe (janela) + vespera.exe (console, só no Windows)
+├── docs/                   # Site do GitHub Pages (index.html, estilo.css, img/)
+└── vespera/
+    ├── cli.py              # vespera render | info | versao
+    ├── config/             # presets.py (modelos com dados), themes.py (paletas, fontes, DEFAULT_CONFIG)
+    ├── core/               # NUNCA importar PySide6 aqui (teste test_nucleo_nao_carrega_o_qt)
+    │   ├── projeto.py      # Projeto: de_dict/abrir/salvar/para_dict/metadados/renderizar/exportar/resumo
+    │   ├── renderizacao.py # renderizar(tipo, df, cfg, meta, fig=None), exportar_figura, cores/hachuras/legenda
+    │   ├── plot_engine.py, sanitizer.py, excel_exporter.py, project_manager.py, paths.py, updater.py
+    └── gui/                # app.py (executar), main_window.py, sidebar_controls.py, plot_canvas_widget.py, ...
 ```
 
----
-
-## 3. Especificações Técnicas Já Implementadas no `core/` e `config/`
-
-1. **`config/presets.py`**:
-   * `PRESETS_LINHAS`: Contém `"Dia 14 de Agosto"`, `"Dia 16 de Agosto"` e `"Dia 19 de Agosto"` com os pontos `P1` a `P10` e colunas `Manha`, `Tarde`, `Noite`.
-   * `PRESETS_BARRAS`: Contém `"TA — Média e Desvio Padrão (Agosto e Dezembro)"` com colunas `Mes`, `Bosque`, `Desvio_Bosque`, `Estacionamento`, `Desvio_Estacionamento`.
-2. **`config/themes.py`**:
-   * `PALETAS_LINHAS`, `PALETAS_BARRAS`, `FONTES_DISPONIVEIS`, `POSICOES_LEGENDA`, `COORDENADAS_LEGENDA_PRESET` e `DEFAULT_CONFIG`.
-3. **`core/sanitizer.py`**:
-   * `sanitizar_dados_tabela(df)`: Corrige números colados do Excel sem vírgula (ex: `274` -> `27.4`) e preenche `P1..Pn`.
-   * `sanitizar_dados_barras(df)`: Sanitiza valores da tabela de Média e Desvio Padrão.
-   * `formatar_numero_ptbr(valor, modo_formato)`: Formata números com vírgula decimal (`27,32`, `2,3`).
-   * `calcular_estatisticas_serie(valores)`: Retorna `n`, `media`, `desvio` (amostral `ddof=1`), `minimo`, `maximo`, `amplitude`.
-4. **`core/plot_engine.py`**:
-   * `renderizar_grafico_linhas(..., fig=None)` e `renderizar_grafico_barras(..., fig=None)`: Podem receber uma instância `Figure` existente do `FigureCanvasQTAgg` (limpando e redesenhando com `fig.clear()`) ou criar uma nova figura para exportação. Já ativa `leg.set_draggable(True)`.
-5. **`core/excel_exporter.py`**:
-   * `gerar_excel_linhas_bytes(...)` e `gerar_excel_barras_bytes(...)`: Geram os bytes do arquivo `.xlsx` com tabela formatada e gráfico nativo do Excel (`LineChart` / `BarChart`).
-6. **`core/project_manager.py`**:
-   * Classe `ProjectManager`: Lê e grava `projetos_salvos.json` e empacota o estado completo do projeto com `construir_payload(...)`.
+Regras:
+* A janela desenha com `vespera.core.renderizacao.renderizar` e lê projetos com `Projeto.de_dict`; a CLI usa os
+  mesmos caminhos, então a figura é a mesma. Ao mudar o desenho, mude no núcleo, não na GUI.
+* Exportação de figura sempre por `exportar_figura` (PNG 300 DPI, TIFF 600 DPI LZW, PDF, SVG; bbox tight).
+* Toda chave nova de configuração entra em `DEFAULT_CONFIG` e é lida/escrita em `sidebar_controls.carregar_config`
+  e `obter_config`.
+* Canais de atualização: tudo vai para o Dev (main + version.json X.Y.Z-dev.N); tag `v*` e release Estável só por
+  ordem do dono do projeto.

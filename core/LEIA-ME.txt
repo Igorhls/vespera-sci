@@ -1,0 +1,6 @@
+Esta pasta ficou vazia de propósito.
+
+Desde a versão 1.2.0, o código do Vespera Sci fica no pacote vespera/ (vespera/core, vespera/gui,
+vespera/config). A pasta core/ continua no repositório só porque o atualizador da versão 1.1.0
+exige que ela exista no pacote baixado; com ela, quem está na 1.1.0 recebe a 1.2.0 normalmente
+e os módulos antigos desta pasta são apagados na atualização.

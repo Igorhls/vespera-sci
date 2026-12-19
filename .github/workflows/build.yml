@@ -93,6 +93,20 @@ jobs:
         shell: pwsh
         run: pyinstaller --noconfirm VesperaSci.spec
 
+      - name: Testar Linha de Comando Empacotada
+        shell: pwsh
+        run: |
+          # Garante que o vespera.exe abre, lê um projeto e exporta PDF/SVG (backends que o PyInstaller pode omitir)
+          $proj = Join-Path $env:RUNNER_TEMP "teste.vespera"
+          python -c "import sys; from vespera.core import Projeto; Projeto('dispersao').salvar(sys.argv[1])" $proj
+          dist/VesperaSci/vespera.exe versao
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dist/VesperaSci/vespera.exe render $proj --formato pdf --pasta $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dist/VesperaSci/vespera.exe render $proj --formato svg --pasta $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (-not (Test-Path (Join-Path $env:RUNNER_TEMP "teste.pdf"))) { exit 1 }
+
       - name: Compactar Pacote Windows
         shell: pwsh
         run: |

@@ -10,7 +10,7 @@ from openpyxl.chart import BarChart, LineChart, Reference, ScatterChart, Series
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 import pandas as pd
 
-from core.sanitizer import calcular_regressao_linear
+from vespera.core.sanitizer import calcular_regressao_linear
 
 logger = logging.getLogger(__name__)
 

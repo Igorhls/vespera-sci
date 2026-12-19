@@ -22,15 +22,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.icons import get_icon
-from ui.styles import ACCENT, ICONE_NEUTRO
+from vespera.core.renderizacao import ALTURA_FIGURA_POL, LARGURA_FIGURA_POL, exportar_figura
+from vespera.gui.icons import get_icon
+from vespera.gui.styles import ACCENT, ICONE_NEUTRO
 
 logger = logging.getLogger(__name__)
 
-# Tamanho físico da figura (polegadas). É o tamanho exportado em PNG/TIFF/PDF/SVG,
-# independentemente do tamanho da janela.
-LARGURA_FIGURA_POL = 8.5
-ALTURA_FIGURA_POL = 5.3
+# Tamanho físico da figura (polegadas) vem do núcleo: é o mesmo na tela, na exportação e na linha de comando.
 
 
 class CanvasProporcional(FigureCanvasQTAgg):
@@ -467,6 +465,14 @@ class PlotCanvasWidget(QWidget):
         if not self._updating_ui:
             self.seriesVisibilityChanged.emit()
 
+    def _salvar_figura(self, caminho: str, descricao: str):
+        try:
+            exportar_figura(self.fig, caminho)
+            QMessageBox.information(self, "Exportação Concluída", f"{descricao} salvo com sucesso em:\n{caminho}")
+        except Exception as e:
+            logger.exception("Erro ao exportar a figura")
+            QMessageBox.critical(self, "Erro ao Exportar", str(e))
+
     def _exportar_png(self):
         filtro_png = "Imagem PNG 300 DPI (*.png)"
         filtro_tiff = "Imagem TIFF 600 DPI (*.tif *.tiff)"
@@ -483,20 +489,9 @@ class PlotCanvasWidget(QWidget):
         )
         if e_tiff and not caminho.lower().endswith((".tif", ".tiff")):
             caminho += ".tif"
-        try:
-            if e_tiff:
-                self.fig.savefig(
-                    caminho, format="tiff", dpi=600, bbox_inches="tight",
-                    pil_kwargs={"compression": "tiff_lzw"},
-                )
-                descricao = "TIFF (600 DPI)"
-            else:
-                self.fig.savefig(caminho, format="png", dpi=300, bbox_inches="tight")
-                descricao = "PNG (300 DPI)"
-            QMessageBox.information(self, "Exportação Concluída", f"Imagem {descricao} salva com sucesso em:\n{caminho}")
-        except Exception as e:
-            logger.exception("Erro ao exportar imagem")
-            QMessageBox.critical(self, "Erro ao Exportar Imagem", str(e))
+        elif not e_tiff and not caminho.lower().endswith(".png"):
+            caminho += ".png"
+        self._salvar_figura(caminho, "Imagem TIFF (600 DPI)" if e_tiff else "Imagem PNG (300 DPI)")
 
     def _exportar_pdf(self):
         caminho, _ = QFileDialog.getSaveFileName(
@@ -506,12 +501,9 @@ class PlotCanvasWidget(QWidget):
             "Documento PDF (*.pdf)",
         )
         if caminho:
-            try:
-                self.fig.savefig(caminho, format="pdf", bbox_inches="tight")
-                QMessageBox.information(self, "Exportação Concluída", f"Arquivo PDF vetorial salvo com sucesso em:\n{caminho}")
-            except Exception as e:
-                logger.exception("Erro ao exportar PDF")
-                QMessageBox.critical(self, "Erro ao Exportar PDF", str(e))
+            if not caminho.lower().endswith(".pdf"):
+                caminho += ".pdf"
+            self._salvar_figura(caminho, "Arquivo PDF vetorial")
 
     def _solicitar_exportacao_excel(self):
         caminho, _ = QFileDialog.getSaveFileName(
@@ -531,9 +523,6 @@ class PlotCanvasWidget(QWidget):
             "Vetor SVG (*.svg)",
         )
         if caminho:
-            try:
-                self.fig.savefig(caminho, format="svg", bbox_inches="tight")
-                QMessageBox.information(self, "Exportação Concluída", f"Arquivo vetorial SVG salvo com sucesso em:\n{caminho}")
-            except Exception as e:
-                logger.exception("Erro ao exportar SVG")
-                QMessageBox.critical(self, "Erro ao Exportar SVG", str(e))
+            if not caminho.lower().endswith(".svg"):
+                caminho += ".svg"
+            self._salvar_figura(caminho, "Arquivo vetorial SVG")

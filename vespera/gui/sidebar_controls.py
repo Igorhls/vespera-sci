@@ -25,8 +25,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
-from config.themes import (
+from vespera.config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
+from vespera.config.themes import (
     COORDENADAS_LEGENDA_PRESET,
     DEFAULT_CONFIG,
     FONTES_DISPONIVEIS,
@@ -41,7 +41,8 @@ from config.themes import (
     PALETAS_LINHAS,
     POSICOES_LEGENDA,
 )
-from ui.icons import get_icon
+from vespera.core.renderizacao import cores_barras, cores_dispersao, cores_linhas, hachuras_barras, loc_legenda
+from vespera.gui.icons import get_icon
 
 
 class ColorButton(QPushButton):
@@ -987,6 +988,11 @@ class SidebarControlsWidget(QScrollArea):
         self.txt_rotulo_x.setText(str(cfg.get("rotulo_x", "")))
         self.txt_rotulo_y.setText(str(cfg.get("rotulo_y", "")))
 
+        self.spn_largura_box.setValue(float(cfg.get("largura_box", 0.5)))
+        self.chk_mostrar_medias.setChecked(bool(cfg.get("mostrar_medias", True)))
+        self.chk_mostrar_outliers.setChecked(bool(cfg.get("mostrar_outliers", True)))
+        self.chk_mostrar_pontos_jitter.setChecked(bool(cfg.get("mostrar_pontos_jitter", False)))
+
         self._updating_ui = False
 
     def obter_config(self) -> dict:
@@ -1078,32 +1084,16 @@ class SidebarControlsWidget(QScrollArea):
             "posicao_r2_dispersao": self.cmb_posicao_r2.currentText(),
         }
 
+    # As cores, hachuras e a posição da legenda saem das mesmas funções do núcleo usadas na exportação
+    # pela linha de comando (vespera.core.renderizacao), a partir da configuração atual do painel.
     def obter_cores_linhas_ativas(self) -> dict:
-        paleta = self.cmb_paleta_linhas.currentText()
-        if paleta in PALETAS_LINHAS:
-            return PALETAS_LINHAS[paleta]
-        return {
-            "Manha": self.btn_cor_manha.get_color(),
-            "Tarde": self.btn_cor_tarde.get_color(),
-            "Noite": self.btn_cor_noite.get_color(),
-        }
+        return cores_linhas(self.obter_config())
 
     def obter_cores_barras_ativas(self) -> dict:
-        paleta = self.cmb_paleta_barras.currentText()
-        if paleta in PALETAS_BARRAS:
-            return PALETAS_BARRAS[paleta]
-        return {
-            "Bosque": self.btn_cor_bosque.get_color(),
-            "Desvio_Bosque": self.btn_cor_db.get_color(),
-            "Estacionamento": self.btn_cor_estac.get_color(),
-            "Desvio_Estacionamento": self.btn_cor_de.get_color(),
-        }
+        return cores_barras(self.obter_config())
 
     def obter_loc_ancora_legenda(self) -> str:
-        preset = self.cmb_pos_preset.currentText()
-        if preset in COORDENADAS_LEGENDA_PRESET:
-            return COORDENADAS_LEGENDA_PRESET[preset][2]
-        return "upper right"
+        return loc_legenda(self.obter_config())
 
     @staticmethod
     def _set_combo_text(combo: QComboBox, text: str):
@@ -1198,32 +1188,17 @@ class SidebarControlsWidget(QScrollArea):
         self._emit_change()
 
     def obter_cores_dispersao_ativas(self) -> dict:
-        paleta = self.cmb_paleta_dispersao.currentText()
-        if "Personalizada" not in paleta and paleta in PALETAS_DISPERSAO:
-            d = PALETAS_DISPERSAO[paleta].copy()
-            if "ic" not in d:
-                d["ic"] = d.get("reta", "#3b82f6")
-            return d
-        return {
-            "pontos": self.btn_cor_pontos.get_color(),
-            "borda_pontos": self.btn_cor_borda_pontos.get_color(),
-            "reta": self.btn_cor_reta.get_color(),
-            "ic": self.btn_cor_reta.get_color(),
-        }
+        return cores_dispersao(self.obter_config())
 
     def obter_hachuras_barras_ativas(self) -> dict:
-        paleta = self.cmb_paleta_barras.currentText()
-        if "Personalizada" not in paleta and paleta in PALETAS_BARRAS_HACHURAS:
-            return PALETAS_BARRAS_HACHURAS[paleta]
-        return {
-            "Bosque": MAPA_HACHURAS.get(self.cmb_hachura_bosque.currentText()),
-            "Desvio_Bosque": MAPA_HACHURAS.get(self.cmb_hachura_db.currentText()),
-            "Estacionamento": MAPA_HACHURAS.get(self.cmb_hachura_estac.currentText()),
-            "Desvio_Estacionamento": MAPA_HACHURAS.get(self.cmb_hachura_de.currentText()),
-        }
+        return hachuras_barras(self.obter_config())
 
     @staticmethod
     def _set_hachura_combo(combo: QComboBox, hatch_val):
+        # Aceita também o nome mostrado na lista (é assim que o DEFAULT_CONFIG guarda as hachuras)
+        if hatch_val in MAPA_HACHURAS:
+            combo.setCurrentText(hatch_val)
+            return
         for nome_ext, h_val in MAPA_HACHURAS.items():
             if h_val == hatch_val or (h_val is None and hatch_val in (None, "", "None")):
                 combo.setCurrentText(nome_ext)

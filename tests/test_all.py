@@ -24,7 +24,7 @@ import pandas as pd  # noqa: E402
 # Assegura que o diretório raiz do projeto esteja no sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.sanitizer import (  # noqa: E402
+from vespera.core.sanitizer import (  # noqa: E402
     calcular_banda_regressao,
     calcular_estatisticas_boxplot,
     calcular_estatisticas_serie,
@@ -36,7 +36,7 @@ from core.sanitizer import (  # noqa: E402
     sanitizar_dados_dispersao,
     sanitizar_dados_tabela,
 )
-from core.plot_engine import (  # noqa: E402
+from vespera.core.plot_engine import (  # noqa: E402
     MODO_DESVIO_BARRAS,
     MODO_DESVIO_ERRO,
     renderizar_grafico_barras,
@@ -44,16 +44,16 @@ from core.plot_engine import (  # noqa: E402
     renderizar_grafico_dispersao,
     renderizar_grafico_linhas,
 )
-from core import paths, updater  # noqa: E402
-from core.project_manager import ProjectManager  # noqa: E402
-from core.updater import comparar_versoes, selecionar_asset_release, verificar_atualizacao_github  # noqa: E402
-from core.excel_exporter import (  # noqa: E402
+from vespera.core import paths, updater  # noqa: E402
+from vespera.core.project_manager import ProjectManager  # noqa: E402
+from vespera.core.updater import comparar_versoes, selecionar_asset_release, verificar_atualizacao_github  # noqa: E402
+from vespera.core.excel_exporter import (  # noqa: E402
     gerar_excel_barras_bytes,
     gerar_excel_boxplot_bytes,
     gerar_excel_dispersao_bytes,
     gerar_excel_linhas_bytes,
 )
-from config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS  # noqa: E402
+from vespera.config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS  # noqa: E402
 
 
 class TestSanitizerAndStats(unittest.TestCase):
@@ -409,8 +409,8 @@ class TestUpdaterChannels(unittest.TestCase):
             self._resposta(200, {"version": "1.0.0"}),
             self._resposta(200, {"sha": "b" * 40, "commit": {"message": "fix", "committer": {"date": "2026-10-28"}}}),
         ]
-        with mock.patch("core.updater.ler_versao_local", return_value={"version": "1.0.0", "local_sha": ""}), \
-                mock.patch("core.updater._requisitar_json", side_effect=respostas):
+        with mock.patch("vespera.core.updater.ler_versao_local", return_value={"version": "1.0.0", "local_sha": ""}), \
+                mock.patch("vespera.core.updater._requisitar_json", side_effect=respostas):
             res = verificar_atualizacao_github(canal="dev")
         self.assertTrue(res["tem_atualizacao"])
 
@@ -430,16 +430,16 @@ class TestUpdaterChannels(unittest.TestCase):
 
     def test_requisitar_json_trata_http_rede_e_json_invalido(self):
         erro_404 = urllib.error.HTTPError("https://x", 404, "Not Found", {}, None)
-        with mock.patch("core.updater._abrir_url", side_effect=erro_404):
+        with mock.patch("vespera.core.updater._abrir_url", side_effect=erro_404):
             self.assertEqual(updater._requisitar_json("https://x", {}, 5), (404, None))
-        with mock.patch("core.updater._abrir_url", side_effect=urllib.error.URLError("sem rede")):
+        with mock.patch("vespera.core.updater._abrir_url", side_effect=urllib.error.URLError("sem rede")):
             with self.assertRaises(updater._ErroConexao):
                 updater._requisitar_json("https://x", {}, 5)
         resp = self._download(b"<html>")
         resp.status = 200
         resp.read.side_effect = None
         resp.read.return_value = b"<html>"
-        with mock.patch("core.updater._abrir_url", return_value=resp):
+        with mock.patch("vespera.core.updater._abrir_url", return_value=resp):
             self.assertEqual(updater._requisitar_json("https://x", {}, 5), (200, None))
 
     def test_verificar_canal_stable_estrutura(self):
@@ -452,7 +452,7 @@ class TestUpdaterChannels(unittest.TestCase):
             "zipball_url": "https://api.github.com/zipball/v99.0.0",
             "assets": [],
         }
-        with mock.patch("core.updater._requisitar_json", return_value=self._resposta(200, release)):
+        with mock.patch("vespera.core.updater._requisitar_json", return_value=self._resposta(200, release)):
             res = verificar_atualizacao_github(canal="stable", timeout=8)
         self.assertTrue(res["sucesso"])
         self.assertEqual(res["canal"], "stable")
@@ -461,7 +461,7 @@ class TestUpdaterChannels(unittest.TestCase):
         self.assertEqual(res["download_url"], release["zipball_url"])
 
     def test_verificar_canal_stable_sem_release(self):
-        with mock.patch("core.updater._requisitar_json", return_value=self._resposta(404, {})):
+        with mock.patch("vespera.core.updater._requisitar_json", return_value=self._resposta(404, {})):
             res = verificar_atualizacao_github(canal="stable")
         self.assertTrue(res["sucesso"])
         self.assertFalse(res["tem_atualizacao"])
@@ -471,7 +471,7 @@ class TestUpdaterChannels(unittest.TestCase):
             self._resposta(200, {"version": "1.0.0", "notes": ""}),
             self._resposta(200, {"sha": "a" * 40, "commit": {"message": "feat: x", "committer": {"date": "2026-10-01"}}}),
         ]
-        with mock.patch("core.updater._requisitar_json", side_effect=respostas):
+        with mock.patch("vespera.core.updater._requisitar_json", side_effect=respostas):
             res = verificar_atualizacao_github(canal="dev", timeout=8)
         self.assertTrue(res["sucesso"])
         self.assertEqual(res["canal"], "dev")
@@ -479,7 +479,7 @@ class TestUpdaterChannels(unittest.TestCase):
         self.assertEqual(res["sha_remoto"], "aaaaaaa")
 
     def test_canal_dev_indisponivel_no_executavel(self):
-        with mock.patch("core.updater.executando_empacotado", return_value=True):
+        with mock.patch("vespera.core.updater.executando_empacotado", return_value=True):
             res = verificar_atualizacao_github(canal="dev")
         self.assertFalse(res["sucesso"])
 
@@ -487,8 +487,8 @@ class TestUpdaterChannels(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with open(os.path.join(tmp, "version.json"), "w", encoding="utf-8") as f:
                 json.dump({"version": "7.8.9"}, f)
-            with mock.patch("core.updater.diretorio_recursos", return_value=tmp), \
-                    mock.patch("core.updater.executando_empacotado", return_value=True):
+            with mock.patch("vespera.core.updater.diretorio_recursos", return_value=tmp), \
+                    mock.patch("vespera.core.updater.executando_empacotado", return_value=True):
                 self.assertEqual(updater.ler_versao_local()["version"], "7.8.9")
 
     def test_selecionar_asset_por_plataforma(self):
@@ -503,7 +503,7 @@ class TestUpdaterChannels(unittest.TestCase):
         self.assertIsNone(selecionar_asset_release(assets, "linux"))
 
     def test_download_com_sha256_divergente_e_rejeitado(self):
-        with mock.patch("core.updater._abrir_url", return_value=self._download(b"abc")):
+        with mock.patch("vespera.core.updater._abrir_url", return_value=self._download(b"abc")):
             with self.assertRaises(ValueError):
                 updater._baixar("https://x", io.BytesIO(), lambda *a: None, sha256_esperado="0" * 64)
 
@@ -511,26 +511,58 @@ class TestUpdaterChannels(unittest.TestCase):
         falha = mock.Mock(returncode=1, stdout="", stderr="error: local changes would be overwritten")
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, ".git"))
-            with mock.patch("core.updater.diretorio_codigo_fonte", return_value=tmp), \
-                    mock.patch("core.updater.executando_empacotado", return_value=False), \
-                    mock.patch("core.updater.subprocess.run", return_value=falha), \
-                    mock.patch("core.updater._abrir_url") as get:
+            with mock.patch("vespera.core.updater.diretorio_codigo_fonte", return_value=tmp), \
+                    mock.patch("vespera.core.updater.executando_empacotado", return_value=False), \
+                    mock.patch("vespera.core.updater.subprocess.run", return_value=falha), \
+                    mock.patch("vespera.core.updater._abrir_url") as get:
                 res = updater.baixar_e_aplicar_atualizacao(canal="dev")
         self.assertFalse(res["sucesso"])
         get.assert_not_called()
 
+    @staticmethod
+    def _criar_arquivos(base, arquivos):
+        for rel in arquivos:
+            caminho = os.path.join(base, rel)
+            os.makedirs(os.path.dirname(caminho) or base, exist_ok=True)
+            open(caminho, "w").close()
+
     def test_pacote_codigo_fonte_remove_modulos_obsoletos(self):
         with tempfile.TemporaryDirectory() as raiz, tempfile.TemporaryDirectory() as origem:
-            for base, arquivos in ((raiz, ["core/antigo.py", "core/mantido.py", "main.py"]),
-                                   (origem, ["core/mantido.py", "core/novo.py", "main.py"])):
-                for rel in arquivos:
-                    caminho = os.path.join(base, rel)
-                    os.makedirs(os.path.dirname(caminho), exist_ok=True)
-                    open(caminho, "w").close()
+            self._criar_arquivos(raiz, ["vespera/core/antigo.py", "vespera/core/mantido.py", "main.py"])
+            self._criar_arquivos(origem, ["vespera/core/mantido.py", "vespera/core/novo.py", "main.py"])
             removidos = updater._aplicar_pacote_codigo_fonte(origem, raiz)
-            self.assertEqual(removidos, [os.path.join("core", "antigo.py")])
-            self.assertTrue(os.path.exists(os.path.join(raiz, "core", "novo.py")))
-            self.assertTrue(os.path.exists(os.path.join(raiz, "core", "mantido.py")))
+            self.assertEqual(removidos, [os.path.join("vespera", "core", "antigo.py")])
+            self.assertTrue(os.path.exists(os.path.join(raiz, "vespera", "core", "novo.py")))
+            self.assertTrue(os.path.exists(os.path.join(raiz, "vespera", "core", "mantido.py")))
+
+    def test_pacote_novo_remove_pastas_da_versao_antiga(self):
+        """Instalação 1.1.x (core/, ui/, config/) recebendo o pacote vespera/: as pastas antigas saem,
+        exceto arquivos que não são módulos Python."""
+        with tempfile.TemporaryDirectory() as raiz, tempfile.TemporaryDirectory() as origem:
+            self._criar_arquivos(raiz, ["core/sanitizer.py", "core/__pycache__/sanitizer.cpython-311.pyc",
+                                        "ui/main_window.py", "config/presets.py", "config/anotacao.txt", "main.py"])
+            self._criar_arquivos(origem, ["vespera/core/sanitizer.py", "main.py"])
+            removidos = updater._aplicar_pacote_codigo_fonte(origem, raiz)
+            self.assertFalse(os.path.exists(os.path.join(raiz, "core")))
+            self.assertFalse(os.path.exists(os.path.join(raiz, "ui")))
+            self.assertTrue(os.path.exists(os.path.join(raiz, "config", "anotacao.txt")))
+            self.assertFalse(os.path.exists(os.path.join(raiz, "config", "presets.py")))
+            self.assertTrue(os.path.exists(os.path.join(raiz, "vespera", "core", "sanitizer.py")))
+            self.assertIn(os.path.join("core", "sanitizer.py"), removidos)
+
+    def test_pacote_com_marcador_core_ainda_limpa_modulos_antigos(self):
+        """O repositório mantém core/LEIA-ME.txt para o atualizador da 1.1.0 aceitar o pacote; os .py antigos saem mesmo assim."""
+        with tempfile.TemporaryDirectory() as raiz, tempfile.TemporaryDirectory() as origem:
+            self._criar_arquivos(raiz, ["core/sanitizer.py", "core/__init__.py", "main.py"])
+            self._criar_arquivos(origem, ["core/LEIA-ME.txt", "vespera/core/sanitizer.py", "main.py"])
+            removidos = updater._aplicar_pacote_codigo_fonte(origem, raiz)
+            self.assertEqual(os.listdir(os.path.join(raiz, "core")), ["LEIA-ME.txt"])
+            self.assertIn(os.path.join("core", "sanitizer.py"), removidos)
+
+    def test_repositorio_mantem_pasta_core_para_o_atualizador_da_1_1(self):
+        # O atualizador da 1.1.0 recusa pacotes sem a pasta core/ ("Pacote de atualização inválido")
+        raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        self.assertTrue(os.path.isfile(os.path.join(raiz, "core", "LEIA-ME.txt")))
 
     def test_staging_windows_gera_script_sem_tocar_na_instalacao(self):
         buf = io.BytesIO()
@@ -544,9 +576,9 @@ class TestUpdaterChannels(unittest.TestCase):
             exe_atual = os.path.join(instalacao, "VesperaSci.exe")
             with open(exe_atual, "wb") as f:
                 f.write(b"antigo")
-            with mock.patch("core.updater.sys.platform", "win32"), \
-                    mock.patch("core.updater.diretorio_instalacao", return_value=instalacao), \
-                    mock.patch("core.updater._abrir_url", return_value=resp):
+            with mock.patch("vespera.core.updater.sys.platform", "win32"), \
+                    mock.patch("vespera.core.updater.diretorio_instalacao", return_value=instalacao), \
+                    mock.patch("vespera.core.updater._abrir_url", return_value=resp):
                 res = updater._atualizar_empacotado("https://x/VesperaSci-Windows-x64.zip", "", lambda *a: None)
             self.assertTrue(res["sucesso"])
             self.assertEqual(res["acao_pos"], updater.ACAO_APLICAR_AO_FECHAR)
@@ -730,8 +762,8 @@ class TestCorrecoesRegressao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dados, tempfile.TemporaryDirectory() as fonte:
             with open(os.path.join(fonte, "projetos_salvos.json"), "w", encoding="utf-8") as f:
                 json.dump({"ultimo_projeto_ativo": None, "projetos": {"Legado": {"dados": []}}}, f)
-            with mock.patch("core.project_manager.diretorio_dados_usuario", return_value=dados), \
-                    mock.patch("core.project_manager.diretorio_codigo_fonte", return_value=fonte):
+            with mock.patch("vespera.core.project_manager.diretorio_dados_usuario", return_value=dados), \
+                    mock.patch("vespera.core.project_manager.diretorio_codigo_fonte", return_value=fonte):
                 pm = ProjectManager()
             self.assertEqual(os.path.dirname(pm.caminho_banco), dados)
             self.assertIn("Legado", pm.ler_banco()["projetos"])
@@ -767,7 +799,7 @@ class TestSelecaoNoGrafico(unittest.TestCase):
         MouseEvent("button_press_event", widget.canvas, x, y, button=1)._process()
 
     def test_clique_identifica_serie_legenda_eixo_e_fundo(self):
-        from ui.plot_canvas_widget import PlotCanvasWidget
+        from vespera.gui.plot_canvas_widget import PlotCanvasWidget
 
         widget = PlotCanvasWidget()
         widget.resize(900, 600)
@@ -789,7 +821,7 @@ class TestSelecaoNoGrafico(unittest.TestCase):
         self.assertEqual(recebidos, ["serie", "legenda", "eixo_y", "eixo_x", "figura"])
 
     def test_painel_mostra_aba_do_contexto(self):
-        from ui.sidebar_controls import SidebarControlsWidget
+        from vespera.gui.sidebar_controls import SidebarControlsWidget
 
         painel = SidebarControlsWidget()
         for tipo, aba in (("eixo_y", "Eixos"), ("legenda", "Legenda"), ("serie", "Cores"), ("figura", "Estilo")):

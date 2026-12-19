@@ -47,7 +47,8 @@ def _manter(entrada):
 
 a = Analysis(
     ["main.py"],
-    datas=[("assets", "assets"), ("config", "config"), ("version.json", ".")],
+    # O código (pacote vespera/) entra pelos imports; aqui só os arquivos que não são Python
+    datas=[("assets", "assets"), ("version.json", ".")],
     # O matplotlib só importa estes backends ao salvar em PDF/SVG; sem isso a exportação falha no app empacotado
     hiddenimports=["matplotlib.backends.backend_pdf", "matplotlib.backends.backend_svg"],
     excludes=EXCLUDES,
@@ -68,7 +69,20 @@ exe = EXE(
     upx=False,
     icon="assets/app_icon.icns" if MACOS else "assets/app_icon.ico",
 )
-coll = COLLECT(exe, a.binaries, a.datas, upx=False, name=NOME)
+executaveis = [exe]
+if not MACOS:
+    # vespera.exe: mesma aplicação com console, para a linha de comando (vespera render projeto.vespera)
+    executaveis.append(EXE(
+        pyz,
+        a.scripts,
+        [],
+        exclude_binaries=True,
+        name="vespera",
+        console=True,
+        upx=False,
+        icon="assets/app_icon.ico",
+    ))
+coll = COLLECT(*executaveis, a.binaries, a.datas, upx=False, name=NOME)
 
 if MACOS:
     app = BUNDLE(

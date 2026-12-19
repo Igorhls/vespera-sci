@@ -22,15 +22,15 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from core.paths import executando_empacotado
-from core.updater import (
+from vespera.core.paths import executando_empacotado
+from vespera.core.updater import (
     ACAO_ABRIR_INSTALADOR,
     ACAO_APLICAR_AO_FECHAR,
     baixar_e_aplicar_atualizacao,
     executar_script_pendente,
     verificar_atualizacao_github,
 )
-from ui.icons import get_icon
+from vespera.gui.icons import get_icon
 
 
 class CheckUpdateWorker(QThread):
