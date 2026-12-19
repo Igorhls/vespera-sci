@@ -217,13 +217,63 @@ python main.py</code></pre>
 <section id="roteiro" class="secao">
   <div class="conteudo">
     <h2>Para onde vamos</h2>
-    <p class="subtitulo">O objetivo é um programa completo no estilo do QGIS: instalador próprio, painéis, bibliotecas Python e integração com outras ferramentas de pesquisa.</p>
-    <ol class="roteiro">
-      <li><strong>Biblioteca e linha de comando.</strong> Pacote <code>vespera</code> com <code>vespera.core</code> para usar em scripts e gerar figuras em lote. <span class="etiqueta">em desenvolvimento</span></li>
-      <li><strong>Instalador para Windows.</strong> Atalhos, arquivos .vespera abrindo com duplo clique e desinstalador.</li>
-      <li><strong>Interface em painéis.</strong> Painéis móveis com o arranjo salvo e vários conjuntos de dados por projeto.</li>
-      <li><strong>Integração com o QGIS.</strong> Plugin para enviar a tabela de atributos de uma camada direto para o Vespera, além de console Python e plugins.</li>
+    <p class="subtitulo">O Vespera Sci está deixando de ser só um programa de gráficos para virar um estúdio de dados acadêmicos: abrir o arquivo do equipamento do laboratório e sair com o gráfico e a tabela do artigo. O modelo é o QGIS, com instalador, painéis e complementos.</p>
+    <p class="estados"><span class="etiqueta">pronto</span> já está no programa <span class="etiqueta etiqueta-andamento">em andamento</span> sendo feito agora <span class="etiqueta etiqueta-planejado">planejado</span> decidido, ainda não começou</p>
+    <ol class="fases">
+      <li class="fase">
+        <div class="fase-cabeca">
+          <span class="fase-numero">Etapa 1</span>
+          <h3>A base</h3>
+        </div>
+        <ul class="fase-itens">
+          <li><strong>Biblioteca Python e linha de comando.</strong> <span class="etiqueta">pronto · versão Dev</span><br>Gerar figuras em scripts ou com o comando <code>vespera</code>, muitas de uma vez, iguais às da janela.</li>
+        </ul>
+      </li>
+      <li class="fase">
+        <div class="fase-cabeca">
+          <span class="fase-numero">Etapa 2</span>
+          <h3>Dados de laboratório</h3>
+        </div>
+        <ul class="fase-itens">
+          <li><strong>Difração de raios X (DRX).</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>Abrir difratogramas (Shimadzu, PANalytical, texto), marcar as fases a partir de arquivos CIF e preparar o arquivo para o MAUD. Depois, montar sozinho o gráfico de Rietveld e a tabela de resultados a partir da saída do MAUD.</li>
+          <li><strong>Ferramenta de tabelas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Montar tabelas formatadas e exportar para Excel, imagem ou no formato de artigo, a partir dos mesmos dados do gráfico.</li>
+          <li><strong>Arraste o arquivo e receba uma sugestão.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>O Vespera reconhece o tipo de dado e sugere o gráfico ou a análise certa.</li>
+          <li><strong>Fluorescência de raios X (FRX).</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Composição química em óxidos, com tabela e gráficos de composição por amostra.</li>
+          <li><strong>Outras técnicas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>FTIR e Raman, UV-Vis, análise térmica (TGA/DSC), adsorção de gases (BET) e granulometria.</li>
+        </ul>
+      </li>
+      <li class="fase">
+        <div class="fase-cabeca">
+          <span class="fase-numero">Etapa 3</span>
+          <h3>Um programa completo, como o QGIS</h3>
+        </div>
+        <ul class="fase-itens">
+          <li><strong>Instalador para Windows.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Assistente de instalação, atalhos, arquivos .vespera abrindo com duplo clique e desinstalador, no lugar do .zip.</li>
+          <li><strong>Interface em painéis.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Painéis móveis com o arranjo salvo e vários conjuntos de dados no mesmo projeto.</li>
+          <li><strong>Integração com o QGIS.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>O motor do Vespera já roda dentro do QGIS. Falta o plugin "Enviar ao Vespera", que leva a tabela de uma camada direto para o gráfico.</li>
+        </ul>
+      </li>
+      <li class="fase">
+        <div class="fase-cabeca">
+          <span class="fase-numero">Etapa 4</span>
+          <h3>Cara própria e aprendizado</h3>
+        </div>
+        <ul class="fase-itens">
+          <li><strong>Identidade visual própria.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Cores, ícones e arte do programa e do site a partir da logo do Vespera.</li>
+          <li><strong>Videoaulas curtas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Vídeos de poucos minutos, um por tarefa, gravados quando a nova interface estiver estável.</li>
+        </ul>
+      </li>
+      <li class="fase">
+        <div class="fase-cabeca">
+          <span class="fase-numero">Etapa 5</span>
+          <h3>Linux</h3>
+        </div>
+        <ul class="fase-itens">
+          <li><strong>Ubuntu e Fedora.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Primeiro um pacote Flatpak, que funciona nas duas e aparece nas lojas de aplicativos; depois pacotes .deb (Ubuntu) e .rpm (Fedora).</li>
+        </ul>
+      </li>
     </ol>
+    <p class="nota">Detalhes de cada etapa, com o motivo e o que vem antes: <a href="https://github.com/Igorhls/vespera-sci/blob/main/docs/ROTEIRO.md">roteiro completo</a>. Tem um formato de arquivo ou uma técnica que gostaria de ver no Vespera? <a href="https://github.com/Igorhls/vespera-sci/issues">Conte para a gente</a>.</p>
   </div>
 </section>
 
