@@ -139,6 +139,42 @@ pip install -r requirements.txt
 python main.py
 ```
 
+### 5.5 Biblioteca Python e Linha de Comando
+
+O motor do Vespera Sci (`vespera.core`) funciona sem a janela e sem o Qt. Ele serve para scripts, para gerar figuras em lote e para outros programas. A figura sai igual à da janela.
+
+```python
+from vespera.core import Projeto
+
+proj = Projeto.abrir("campanha_agosto.vespera")   # projeto salvo pelo aplicativo
+proj.titulo_grafico = "Temperatura do ar — Agosto"
+proj.exportar("figura.pdf")                       # .png (300 DPI), .tif (600 DPI), .pdf ou .svg
+proj.exportar("figura.png", dpi=600)
+```
+
+Também dá para montar um projeto a partir de um `DataFrame`:
+
+```python
+import pandas as pd
+from vespera.core import Projeto
+
+df = pd.DataFrame({"Ponto": ["P1", "P2", "P3"], "X": [30.1, 32.4, 35.0], "Y": [26.8, 28.5, 30.5]})
+proj = Projeto("dispersao", df, titulo_grafico="Ts x Ta", min_y=25, max_y=32,
+               config={"exibir_equacao_dispersao": True, "exibir_banda_dispersao": True})
+proj.salvar("ts_ta.vespera")   # abre no aplicativo
+proj.exportar("ts_ta.svg")
+```
+
+Linha de comando (no Windows, `vespera.exe` fica ao lado do `VesperaSci.exe`; pelo código-fonte, use `python main.py` no lugar de `vespera`, ou `pip install -e .` para ter o comando `vespera`):
+
+```bash
+vespera projeto.vespera                              # abre o aplicativo com o projeto
+vespera render projeto.vespera -o figura.pdf         # exporta uma figura
+vespera render *.vespera --formato svg --pasta figs  # exporta várias de uma vez
+vespera info projeto.vespera [--json]                # resumo do projeto
+vespera versao
+```
+
 ---
 
 ## 6. Arquitetura do Software
@@ -147,35 +183,37 @@ O código segue separação estrita de responsabilidades em camadas desacopladas
 
 ```text
 vespera-sci/
-├── main.py                     # Ponto de entrada e inicialização da aplicação Qt
+├── main.py                     # Ponto de entrada (aplicativo e linha de comando)
 ├── version.json                # Metadados de versão e controle de atualizações
 ├── requirements.txt            # Dependências de execução (PySide6, Matplotlib, Pandas, etc.)
 ├── requirements-dev.txt        # Ferramentas de desenvolvimento (PyInstaller, pytest, ruff)
-├── pyproject.toml              # Configuração do lint (ruff)
+├── pyproject.toml              # Pacote Python (pip install -e .), lint (ruff) e testes
+├── VesperaSci.spec             # Empacotamento PyInstaller (VesperaSci.exe/.app e vespera.exe)
+├── docs/                       # Site do projeto (GitHub Pages)
 │
-├── config/                     # Configurações e presets experimentais
-│   ├── presets.py              # Conjuntos de dados acadêmicos pré-configurados
-│   └── themes.py               # Paletas de cores, tipografias e definições padrão
-│
-├── core/                       # Motor científico e analítico (independente de interface)
-│   ├── excel_exporter.py       # Gerador de planilhas .xlsx com formatação nativa
-│   ├── paths.py                # Pastas de instalação, recursos e dados do usuário; logging
-│   ├── plot_engine.py          # Renderização científica Matplotlib (Linhas, Barras, Dispersão, Boxplot)
-│   ├── project_manager.py      # Persistência de sessões e projetos em formato JSON
-│   ├── sanitizer.py            # Sanitização de entradas, conversão numérica e cálculos estatísticos
-│   └── updater.py              # Atualizações via GitHub (Releases com SHA-256 ou branch main)
-│
-├── ui/                         # Camada de Interface Gráfica (PySide6 / Qt)
-│   ├── data_table_widget.py    # Editor tabular com suporte a Ctrl+V, Undo/Redo e destaque NaN
-│   ├── icons.py                # Gerenciador de ícones vetoriais SVG
-│   ├── main_window.py          # Janela principal, barra de menus e gerenciamento de abas
-│   ├── plot_canvas_widget.py   # Visualizador do gráfico com toolbar e botões de exportação
-│   ├── sidebar_controls.py     # Painel de customização estética de eixos, traços e cores
-│   ├── styles.py               # Folhas de estilo QSS para temas Claro e Escuro
-│   └── templates_dialog.py     # Diálogo da Galeria de Modelos e Presets Acadêmicos
+└── vespera/                    # Pacote Python do Vespera Sci
+    ├── cli.py                  # Linha de comando: vespera render | info | versao
+    ├── config/                 # Paletas, fontes, DEFAULT_CONFIG e modelos de dados prontos
+    │   ├── presets.py
+    │   └── themes.py
+    ├── core/                   # Motor científico, sem interface (não importa o Qt)
+    │   ├── projeto.py          # Classe Projeto: abrir, salvar, renderizar e exportar um .vespera
+    │   ├── renderizacao.py     # Configuração -> figura (o mesmo caminho da janela e da linha de comando)
+    │   ├── plot_engine.py      # Desenho Matplotlib (Linhas, Barras, Dispersão, Boxplot)
+    │   ├── sanitizer.py        # Sanitização de entradas, conversão numérica e estatística
+    │   ├── excel_exporter.py   # Planilhas .xlsx com gráfico nativo do Excel
+    │   ├── project_manager.py  # Lista de projetos e formato do arquivo de projeto (JSON)
+    │   ├── paths.py            # Pastas de instalação, recursos e dados do usuário; logging
+    │   └── updater.py          # Atualizações via GitHub (Releases com SHA-256 ou branch main)
+    └── gui/                    # Aplicativo desktop (PySide6 / Qt)
+        ├── app.py              # Inicialização da janela
+        ├── main_window.py      # Janela principal, menus e projetos
+        ├── data_table_widget.py, plot_canvas_widget.py, sidebar_controls.py, home_widget.py, ...
+        └── styles.py           # Temas Claro e Escuro (QSS)
 │
 ├── tests/                      # Suíte de testes automatizados
-│   └── test_all.py             # Testes unitários de sanitização, estatísticas, plotagem e exportação
+│   ├── test_all.py             # Sanitização, estatística, plotagem, exportação e atualizador
+│   └── test_api_cli.py         # Biblioteca (vespera.core) e linha de comando
 │
 └── .github/workflows/          # Automação de CI/CD (GitHub Actions)
     └── build.yml               # Compilação multiplataforma para Windows e macOS

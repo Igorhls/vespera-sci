@@ -32,8 +32,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT
-from core.sanitizer import (
+from vespera.config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT
+from vespera.core.sanitizer import (
     calcular_estatisticas_boxplot,
     calcular_estatisticas_serie,
     calcular_regressao_linear,
@@ -44,7 +44,7 @@ from core.sanitizer import (
     sanitizar_dados_dispersao,
     sanitizar_dados_tabela,
 )
-from ui.icons import get_icon
+from vespera.gui.icons import get_icon
 
 
 def formatar_celula(valor: float, fmt_dec: str) -> str:

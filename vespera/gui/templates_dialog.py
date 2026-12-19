@@ -16,13 +16,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from config.presets import (
+from vespera.config.presets import (
     PRESETS_BARRAS,
     PRESETS_BOXPLOT,
     PRESETS_DISPERSAO,
     PRESETS_LINHAS,
 )
-from ui.icons import get_icon
+from vespera.gui.icons import get_icon
 
 
 class TemplatesGalleryDialog(QDialog):

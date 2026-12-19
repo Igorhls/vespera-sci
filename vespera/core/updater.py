@@ -31,7 +31,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
-from core.paths import diretorio_codigo_fonte, diretorio_instalacao, diretorio_recursos, executando_empacotado
+from vespera.core.paths import diretorio_codigo_fonte, diretorio_instalacao, diretorio_recursos, executando_empacotado
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,9 @@ ARQUIVOS_PRESERVADOS = {
 }
 
 # Pastas de código cujo conteúdo é inteiramente gerenciado pelo pacote de atualização
-PASTAS_GERENCIADAS = ("core", "ui", "config", "tests")
+PASTAS_GERENCIADAS = ("vespera", "tests")
+# Pastas de código das versões até 1.1.x, antes do pacote vespera/. Saem quando o pacote novo chega.
+PASTAS_LEGADAS = ("core", "ui", "config")
 
 ACAO_REINICIAR = "reiniciar"
 ACAO_APLICAR_AO_FECHAR = "aplicar_ao_fechar"
@@ -429,6 +431,9 @@ def _aplicar_pacote_codigo_fonte(origem: str, raiz: str) -> list:
                     os.remove(caminho_dst)
                     removidos.append(relativo)
 
+    if os.path.isdir(os.path.join(origem, "vespera")):
+        removidos += _remover_pastas_legadas(origem, raiz)
+
     for item in os.listdir(origem):
         if item in ARQUIVOS_PRESERVADOS:
             continue
@@ -438,6 +443,29 @@ def _aplicar_pacote_codigo_fonte(origem: str, raiz: str) -> list:
             shutil.copytree(src_path, dst_path, dirs_exist_ok=True)
         else:
             shutil.copy2(src_path, dst_path)
+    return removidos
+
+
+def _remover_pastas_legadas(origem: str, raiz: str) -> list:
+    """Remove core/, ui/ e config/ das versões antigas: só módulos .py e caches, nada que o usuário tenha posto lá."""
+    removidos = []
+    for pasta in PASTAS_LEGADAS:
+        pasta_dst = os.path.join(raiz, pasta)
+        # O pacote ainda traz core/ (só um LEIA-ME, para o atualizador da 1.1.0 aceitá-lo), então a limpeza
+        # não depende do que vem no pacote: código Python nessas pastas é sempre da versão antiga.
+        if not os.path.isdir(pasta_dst):
+            continue
+        for atual, dirs, arquivos in os.walk(pasta_dst, topdown=False):
+            for nome in arquivos:
+                caminho = os.path.join(atual, nome)
+                if nome.endswith((".py", ".pyc")):
+                    os.remove(caminho)
+                    if nome.endswith(".py"):
+                        removidos.append(os.path.relpath(caminho, raiz))
+            try:
+                os.rmdir(atual)  # só sai se ficou vazia
+            except OSError:
+                pass
     return removidos
 
 
@@ -601,8 +629,8 @@ def baixar_e_aplicar_atualizacao(
             with zipfile.ZipFile(buffer_zip, "r") as zf:
                 zf.extractall(pasta_temp)
             origem = _localizar_raiz_pacote(pasta_temp, "main.py")
-            if not os.path.isdir(os.path.join(origem, "core")):
-                raise ValueError("Pacote de atualização inválido: pasta 'core' ausente.")
+            if not os.path.isdir(os.path.join(origem, "vespera")):
+                raise ValueError("Pacote de atualização inválido: pasta 'vespera' ausente.")
 
             report(85, "Atualizando módulos do Vespera Sci (preservando seus projetos salvos)...")
             removidos = _aplicar_pacote_codigo_fonte(origem, raiz)

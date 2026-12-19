@@ -1,3 +1,36 @@
+# Permite `pip install -e .` para usar a biblioteca (import vespera.core) e o comando `vespera`
+# em qualquer ambiente Python. O aplicativo empacotado continua vindo do PyInstaller (VesperaSci.spec).
+# A versão acompanha o version.json (verificado nos testes).
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vespera-sci"
+version = "1.2.0.dev1"
+description = "Gráficos científicos prontos para publicação: aplicativo desktop, biblioteca Python e linha de comando."
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.6,<7",
+    "matplotlib>=3.8,<4",
+    "pandas>=2.0,<4",
+    "numpy>=1.25,<3",
+    "openpyxl>=3.1,<4",
+    "certifi>=2024.2.2",
+]
+
+[project.urls]
+Homepage = "https://igorhls.github.io/vespera-sci/"
+Source = "https://github.com/Igorhls/vespera-sci"
+
+[project.scripts]
+vespera = "vespera.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vespera*"]
+
 [tool.ruff]
 line-length = 140
 target-version = "py310"
@@ -6,3 +39,6 @@ extend-exclude = ["scratch", "build", "dist"]
 [tool.ruff.lint]
 # Erros reais (sintaxe, nomes indefinidos, imports/variáveis não usados).
 select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

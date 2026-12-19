@@ -8,7 +8,7 @@ nativa e não acrescenta peso ao pacote. A fonte é definida em main.py; aqui s�
 
 import os
 
-from core.paths import diretorio_recursos
+from vespera.core.paths import diretorio_recursos
 
 # Azul de destaque usado também nos ícones (ui/icons.py) e nos botões de cor padrão
 ACCENT = "#1d4ed8"

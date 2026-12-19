@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
-  "status": "Beta",
-  "release_date": "2026-12-12",
+  "version": "1.2.0-dev.1",
+  "status": "Dev",
+  "release_date": "2026-12-18",
   "repo": "Igorhls/vespera-sci",
   "branch": "main",
-  "notes": "Vespera Sci v1.1.0 (Beta) — Nova interface: tela inicial com projetos recentes e modelos, layout em três áreas (dados, figura e propriedades), clique no gráfico abre as opções do elemento, botão único Exportar (PDF, SVG, PNG/TIFF 600 DPI, Excel) e tema claro/escuro renovado. Gráfico responsivo sem alterar o tamanho exportado, barras com barras de erro, intervalo de confiança da regressão pela distribuição t, colagem que preserva decimais (com confirmação para corrigir escala), projetos salvos na pasta de dados do usuário e abertura mais rápida. Atualizador com verificação SHA-256, atualização em segundo plano e canais Estável e Dev."
+  "notes": "Vespera Sci 1.2.0-dev.1 (Dev) — Biblioteca Python e linha de comando. O código passou para o pacote vespera (vespera.core sem interface, vespera.gui, vespera.config): use em scripts com `from vespera.core import Projeto` e `Projeto.abrir('projeto.vespera').exportar('figura.pdf')`. Novo comando `vespera` (no Windows, vespera.exe ao lado do VesperaSci.exe): `vespera render *.vespera --formato svg` exporta figuras em lote, `vespera info projeto.vespera` mostra o resumo. Abrir o app com um projeto como argumento já carrega esse projeto. A janela, a API e a linha de comando usam o mesmo motor, então a figura é a mesma em todos. Boxplot: largura das caixas, médias, outliers e pontos agora ficam salvos no projeto."
 }

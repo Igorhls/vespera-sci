@@ -13,7 +13,7 @@ import os
 import shutil
 import pandas as pd
 
-from core.paths import diretorio_codigo_fonte, diretorio_dados_usuario, gravar_json_atomico
+from vespera.core.paths import diretorio_codigo_fonte, diretorio_dados_usuario, gravar_json_atomico
 
 logger = logging.getLogger(__name__)
 

@@ -37,24 +37,19 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
-from config.themes import DEFAULT_CONFIG
-from core.plot_engine import (
-    MODO_DESVIO_ERRO,
-    renderizar_grafico_barras,
-    renderizar_grafico_boxplot,
-    renderizar_grafico_dispersao,
-    renderizar_grafico_linhas,
-)
-from core.paths import diretorio_recursos
-from core.project_manager import ProjectManager
-from core.updater import ler_versao_local
-from ui.data_table_widget import DataTableWidget
-from ui.icons import get_icon
-from ui.plot_canvas_widget import PlotCanvasWidget
-from ui.home_widget import TelaInicial
-from ui.sidebar_controls import ColorButton, SidebarControlsWidget
-from ui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
+from vespera.config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
+from vespera.config.themes import DEFAULT_CONFIG
+from vespera.core.projeto import EXTENSOES_PROJETO, Projeto
+from vespera.core.renderizacao import renderizar, rotulos_barras
+from vespera.core.paths import diretorio_recursos
+from vespera.core.project_manager import ProjectManager
+from vespera.core.updater import ler_versao_local
+from vespera.gui.data_table_widget import DataTableWidget
+from vespera.gui.icons import get_icon
+from vespera.gui.plot_canvas_widget import PlotCanvasWidget
+from vespera.gui.home_widget import TelaInicial
+from vespera.gui.sidebar_controls import ColorButton, SidebarControlsWidget
+from vespera.gui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
 
 logger = logging.getLogger(__name__)
 
@@ -272,7 +267,7 @@ class VesperaMainWindow(QMainWindow):
 
         def _tarefa():
             try:
-                from core.updater import verificar_atualizacao_github
+                from vespera.core.updater import verificar_atualizacao_github
 
                 resultado = verificar_atualizacao_github(canal=canal, timeout=8)
             except Exception:
@@ -812,61 +807,17 @@ class VesperaMainWindow(QMainWindow):
         self.atualizar_grafico()
 
     def _aplicar_projeto_dict(self, proj_dict: dict):
-        tipo = proj_dict.get("tipo_grafico", "linhas")
+        # Mesma leitura de projeto da API e da linha de comando (vespera.core.projeto)
+        proj = Projeto.de_dict({"dados": [], **proj_dict})
+        tipo = proj.tipo
         self.tipo_grafico_atual = tipo
         self.nome_projeto_atual = proj_dict.get("nome_projeto", proj_dict.get("titulo_dia", "Meu Projeto"))
         self.txt_nome_projeto.setText(self.nome_projeto_atual)
 
-        default_tit = "BOSQUE URA x Ta" if tipo == "dispersao" else ("TA" if tipo == "barras" else "Dia 14 de agosto")
-        default_graf = "BOSQUE URA x Ta" if tipo == "dispersao" else ("" if tipo == "barras" else "DIA 14 DE AGOSTO - BOSQUE")
-        default_min_y = 34.5 if tipo == "dispersao" else (0.0 if tipo == "barras" else 24.0)
-        default_max_y = 38.0 if tipo == "dispersao" else (35.0 if tipo == "barras" else 33.0)
-
-        titulo_dia = proj_dict.get("titulo_dia", default_tit)
-        titulo_grafico = proj_dict.get("titulo_grafico", default_graf)
-        min_y = float(proj_dict.get("min_y", default_min_y))
-        max_y = float(proj_dict.get("max_y", default_max_y))
-
-        registros = proj_dict.get("dados", [])
-        if tipo == "dispersao":
-            if registros:
-                df_loaded = pd.DataFrame(registros)
-                cols_d = ["Ponto", "X", "Y"]
-                for col in cols_d:
-                    if col not in df_loaded.columns:
-                        df_loaded[col] = np.nan if col != "Ponto" else ""
-                df_alvo = df_loaded[cols_d].copy()
-            else:
-                df_alvo = PRESETS_DISPERSAO["BOSQUE — URA x Ta (Regressão R² = 0,334)"]["df"].copy()
-        elif tipo == "barras":
-            if registros:
-                df_loaded = pd.DataFrame(registros)
-                cols_b = ["Mes", "Bosque", "Desvio_Bosque", "Estacionamento", "Desvio_Estacionamento"]
-                for col in cols_b:
-                    if col not in df_loaded.columns:
-                        df_loaded[col] = np.nan if col != "Mes" else ""
-                df_alvo = df_loaded[cols_b].copy()
-            else:
-                df_alvo = PRESETS_BARRAS["TA — Média e Desvio Padrão (Agosto e Dezembro)"]["df"].copy()
-        else:
-            if registros:
-                df_loaded = pd.DataFrame(registros)
-                colunas_salvas = proj_dict.get("colunas")
-                if colunas_salvas and all(c in df_loaded.columns for c in colunas_salvas):
-                    df_alvo = df_loaded[colunas_salvas].copy()
-                elif {"Manha", "Tarde", "Noite"}.intersection(set(df_loaded.columns)):
-                    cols_l = ["Pontos", "Manha", "Tarde", "Noite"]
-                    for col in cols_l:
-                        if col not in df_loaded.columns:
-                            df_loaded[col] = np.nan if col != "Pontos" else ""
-                    df_alvo = df_loaded[cols_l].copy()
-                else:
-                    df_alvo = df_loaded.copy()
-            else:
-                df_alvo = PRESETS_LINHAS["Dia 14 de Agosto"]["df"].copy()
-
-        cfg = DEFAULT_CONFIG.copy()
-        cfg.update(proj_dict.get("config", {}))
+        titulo_dia, titulo_grafico = proj.titulo_dia, proj.titulo_grafico
+        min_y, max_y = proj.min_y, proj.max_y
+        df_alvo = proj.dados
+        cfg = proj.config_completa()
 
         self.sidebar.carregar_config(cfg, tipo)
         self.plot_widget.carregar_estado_series(cfg)
@@ -946,220 +897,28 @@ class VesperaMainWindow(QMainWindow):
         df = self.table_widget.obter_dataframe_atual()
         meta = self.table_widget.obter_metadados()
         cfg = self.sidebar.obter_config()
+        cfg.update(self.plot_widget.obter_estado_series())
 
-        rotulos_barras = {
-            "Bosque": meta["rotulo_s1"],
-            "Desvio_Bosque": meta["rotulo_s2"],
-            "Estacionamento": meta["rotulo_s3"],
-            "Desvio_Estacionamento": meta["rotulo_s4"],
-        }
-
-        self.plot_widget.configurar_modo(self.tipo_grafico_atual, rotulos_barras)
+        self.plot_widget.configurar_modo(self.tipo_grafico_atual, rotulos_barras(meta))
         self.plot_widget.definir_nome_base_exportacao(meta["titulo_dia"] or self.txt_nome_projeto.text())
 
-        bordas_config = {
-            "topo": cfg["borda_top"],
-            "baixo": cfg["borda_bottom"],
-            "esquerda": cfg["borda_left"],
-            "direita": cfg["borda_right"],
-            "cor": cfg["cor_moldura"],
-            "espessura": cfg["esp_moldura"],
-        }
-        ticks_config = {
-            "topo": cfg["ticks_topo"],
-            "direita": cfg["ticks_dir"],
-            "baixo": cfg["ticks_baixo"],
-            "esquerda": cfg["ticks_esq"],
-            "direcao": "in" if "dentro" in cfg["direcao_ticks"] else "out",
-            "minor_ticks": cfg["minor_ticks"],
-            "intervalo_y": float(cfg.get("intervalo_ticks_y", 0.0)),
-            "intervalo_x": float(cfg.get("intervalo_ticks_x", 0.0)),
-        }
-        legenda_config = {
-            "exibir": cfg["exibir_legenda"],
-            "pos_x": cfg["leg_x"],
-            "pos_y": cfg["leg_y"],
-            "loc": self.sidebar.obter_loc_ancora_legenda(),
-            "orientacao": cfg["orientacao_leg"].split(" ")[0],
-            "moldura": cfg["moldura_legenda"],
-        }
-
+        series_linhas = None
         if self.tipo_grafico_atual == "linhas":
             col_id = df.columns[0] if len(df.columns) > 0 else "Pontos"
             colunas_series = [c for c in df.columns if c != col_id]
             self.plot_widget.atualizar_series_dinamicas(colunas_series)
-            series_ativas = self.plot_widget.obter_series_linhas_ativas()
-            if not series_ativas:
-                series_ativas = colunas_series
+            series_linhas = self.plot_widget.obter_series_linhas_ativas() or colunas_series
 
-            modo_linhas = cfg.get("modo_estilo_linhas", "Opção 1: Linha + Símbolo (Line + Symbol)")
-            descritivo = cfg.get("rotulos_descritivos_legenda", True)
-            tamanho_marcador = float(cfg.get("tamanho_marcador", 6.0))
-
-            is_legado = (colunas_series == ["Manha", "Tarde", "Noite"])
-
-            if is_legado:
-                if "Opção 1" in modo_linhas or (cfg.get("com_marcadores") and not cfg.get("com_linhas_distintas")):
-                    estilos_linhas = {"Manha": "-", "Tarde": "-", "Noite": "-"}
-                    com_marcadores = True
-                    marcadores_map = {"Manha": "o", "Tarde": "s", "Noite": "^"}
-                    rotulos_legenda = (
-                        {"Manha": "Manhã (Bolinha)", "Tarde": "Tarde (Quadrado)", "Noite": "Noite (Triângulo)"}
-                        if descritivo
-                        else {"Manha": "Manhã", "Tarde": "Tarde", "Noite": "Noite"}
-                    )
-                elif "Opção 2" in modo_linhas or (cfg.get("com_linhas_distintas") and not cfg.get("com_marcadores")):
-                    estilos_linhas = {"Manha": "--", "Tarde": "-", "Noite": ":"}
-                    com_marcadores = False
-                    marcadores_map = None
-                    rotulos_legenda = (
-                        {"Manha": "Manhã (Tracejada)", "Tarde": "Tarde (Contínua)", "Noite": "Noite (Pontilhada)"}
-                        if descritivo
-                        else {"Manha": "Manhã", "Tarde": "Tarde", "Noite": "Noite"}
-                    )
-                elif "Personalizado" in modo_linhas:
-                    estilos_linhas = {
-                        "Manha": cfg.get("traco_manha", "-"),
-                        "Tarde": cfg.get("traco_tarde", "-"),
-                        "Noite": cfg.get("traco_noite", "-"),
-                    }
-                    marcadores_map = {
-                        "Manha": cfg.get("marcador_manha", "o"),
-                        "Tarde": cfg.get("marcador_tarde", "s"),
-                        "Noite": cfg.get("marcador_noite", "^"),
-                    }
-                    com_marcadores = any(v not in (None, "", "None") for v in marcadores_map.values())
-                    rotulos_legenda = {"Manha": "Manhã", "Tarde": "Tarde", "Noite": "Noite"}
-                else:
-                    estilos_linhas = {"Manha": "-", "Tarde": "-", "Noite": "-"}
-                    com_marcadores = False
-                    marcadores_map = None
-                    rotulos_legenda = {"Manha": "Manhã", "Tarde": "Tarde", "Noite": "Noite"}
-            else:
-                LISTA_MARCADORES = ["o", "s", "^", "D", "v", "<", ">", "p", "*"]
-                LISTA_LINHAS = ["-", "--", "-.", ":"]
-                if "Opção 2" in modo_linhas:
-                    com_marcadores = False
-                    estilos_linhas = {c: LISTA_LINHAS[i % len(LISTA_LINHAS)] for i, c in enumerate(colunas_series)}
-                    marcadores_map = None
-                else:
-                    com_marcadores = True
-                    estilos_linhas = {c: "-" for c in colunas_series}
-                    marcadores_map = {c: LISTA_MARCADORES[i % len(LISTA_MARCADORES)] for i, c in enumerate(colunas_series)}
-                rotulos_legenda = {c: c for c in colunas_series}
-
-            renderizar_grafico_linhas(
-                df=df,
-                titulo_grafico=meta["titulo_grafico"],
-                rotulo_x=meta["rotulo_x"],
-                rotulo_y=meta["rotulo_y"],
-                min_y=meta["min_y"],
-                max_y=meta["max_y"],
-                series_ativas=series_ativas,
-                cores_periodos=self.sidebar.obter_cores_linhas_ativas(),
-                estilos_linhas=estilos_linhas,
-                fonte_nome=cfg["opcao_fonte"],
-                tamanho_fonte=cfg["tamanho_fonte"],
-                espessura_linha=cfg["espessura_linha"],
-                com_marcadores=com_marcadores,
-                bordas_config=bordas_config,
-                ticks_config=ticks_config,
-                legenda_config=legenda_config,
-                exibir_grade=cfg["exibir_grade"],
-                fig=self.plot_widget.fig,
-                marcadores_map=marcadores_map,
-                rotulos_legenda=rotulos_legenda,
-                tamanho_marcador=tamanho_marcador,
-                marcadores_vazados="Monocromático" in cfg.get("opcao_paleta", ""),
-            )
-        elif self.tipo_grafico_atual == "dispersao":
-            cores_disp = self.sidebar.obter_cores_dispersao_ativas()
-            series_ativas = self.plot_widget.obter_series_dispersao_ativas()
-            renderizar_grafico_dispersao(
-                df=df,
-                titulo_grafico=meta["titulo_grafico"],
-                rotulo_x=meta["rotulo_x"],
-                rotulo_y=meta["rotulo_y"],
-                min_x=meta.get("min_x", 0.0),
-                max_x=meta.get("max_x", 0.0),
-                min_y=meta["min_y"],
-                max_y=meta["max_y"],
-                fonte_nome=cfg["opcao_fonte"],
-                tamanho_fonte=cfg["tamanho_fonte"],
-                cor_pontos=cores_disp.get("pontos", "#5b9bd5"),
-                cor_borda_pontos=cores_disp.get("borda_pontos", "#41719c"),
-                marcador_pontos=cfg.get("marcador_pontos_dispersao", "o"),
-                tamanho_pontos=float(cfg.get("tamanho_pontos_dispersao", 7.0)),
-                exibir_pontos=series_ativas.get("pontos", True),
-                exibir_reta=series_ativas.get("reta", True) and cfg.get("exibir_reta_dispersao", True),
-                cor_reta=cores_disp.get("reta", "#3b82f6"),
-                estilo_reta=cfg.get("estilo_reta_dispersao", ":"),
-                espessura_reta=float(cfg.get("espessura_reta_dispersao", 1.8)),
-                exibir_r2=series_ativas.get("r2", True) and cfg.get("exibir_r2_dispersao", True),
-                exibir_equacao=cfg.get("exibir_equacao_dispersao", False),
-                exibir_banda=cfg.get("exibir_banda_dispersao", False),
-                exibir_rotulos_pontos=cfg.get("exibir_rotulos_pontos_dispersao", False),
-                posicao_r2=cfg.get("posicao_r2_dispersao", "Junto à Reta (Superior)"),
-                bordas_config=bordas_config,
-                ticks_config=ticks_config,
-                legenda_config=legenda_config,
-                exibir_grade=cfg["exibir_grade"],
-                fig=self.plot_widget.fig,
-                intervalo_ticks_x=float(cfg.get("intervalo_ticks_x", 0.0)),
-                intervalo_ticks_y=float(cfg.get("intervalo_ticks_y", 0.0)),
-            )
-        elif self.tipo_grafico_atual == "boxplot":
-            renderizar_grafico_boxplot(
-                df=df,
-                titulo_grafico=meta["titulo_grafico"],
-                rotulo_x=meta["rotulo_x"],
-                rotulo_y=meta["rotulo_y"],
-                min_y=meta["min_y"],
-                max_y=meta["max_y"],
-                series_ativas=self.plot_widget.obter_series_boxplot_ativas(),
-                cores_series={"Bosque": "#2ca02c", "Estacionamento": "#d95f02", "Ambiente A": "#3b82f6", "Ambiente B": "#f59e0b"},
-                fonte_nome=cfg["opcao_fonte"],
-                tamanho_fonte=cfg["tamanho_fonte"],
-                bordas_config=bordas_config,
-                ticks_config=ticks_config,
-                legenda_config=legenda_config,
-                exibir_grade=cfg["exibir_grade"],
-                largura_box=cfg.get("largura_box", 0.5),
-                mostrar_medias=cfg.get("mostrar_medias", True),
-                mostrar_outliers=cfg.get("mostrar_outliers", True),
-                mostrar_pontos=cfg.get("mostrar_pontos_jitter", False),
-                intervalo_ticks_y=float(cfg.get("intervalo_ticks_y", 0.0)),
-                fig=self.plot_widget.fig,
-                series_controladas=["Bosque", "Estacionamento"],
-            )
-        else:
-            renderizar_grafico_barras(
-                df=df,
-                titulo_grafico=meta["titulo_grafico"],
-                rotulo_x=meta["rotulo_x"],
-                rotulo_y=meta["rotulo_y"],
-                min_y=meta["min_y"],
-                max_y=meta["max_y"],
-                series_barras_ativas=self.plot_widget.obter_series_barras_ativas(),
-                cores_barras=self.sidebar.obter_cores_barras_ativas(),
-                rotulos_legenda=rotulos_barras,
-                fonte_nome=cfg["opcao_fonte"],
-                tamanho_fonte=cfg["tamanho_fonte"],
-                exibir_valores=cfg["exibir_valores_barras"],
-                formato_decimais=cfg["formato_decimais_barras"],
-                negrito_valores=cfg["negrito_valores_barras"],
-                largura_grupo=cfg["largura_grupo_barras"],
-                bordas_config=bordas_config,
-                ticks_config=ticks_config,
-                legenda_config=legenda_config,
-                exibir_grade=cfg["exibir_grade"],
-                fig=self.plot_widget.fig,
-                hachuras_barras=self.sidebar.obter_hachuras_barras_ativas(),
-                espaco_subgrupos=float(cfg.get("espaco_subgrupos_barras", 0.35)),
-                espaco_barras=float(cfg.get("espaco_barras", 0.0)),
-                modo_desvio=cfg.get("modo_desvio_barras", MODO_DESVIO_ERRO),
-            )
-
+        # Mesmo motor da linha de comando e da API (vespera.core): a figura da tela é a exportada
+        renderizar(
+            self.tipo_grafico_atual,
+            df,
+            cfg,
+            meta,
+            fig=self.plot_widget.fig,
+            series_linhas=series_linhas,
+            series_boxplot=self.plot_widget.obter_series_boxplot_ativas(),
+        )
         self.plot_widget.atualizar_canvas()
 
     def _construir_payload_atual(self) -> dict:
@@ -1173,6 +932,8 @@ class VesperaMainWindow(QMainWindow):
             "rotulo_s2": meta["rotulo_s2"],
             "rotulo_s3": meta["rotulo_s3"],
             "rotulo_s4": meta["rotulo_s4"],
+            "min_x": meta["min_x"],
+            "max_x": meta["max_x"],
         })
         nome = (self.txt_nome_projeto.text().strip() or meta["titulo_dia"].strip() or "Meu Projeto")
         return self.project_manager.construir_payload(
@@ -1221,7 +982,7 @@ class VesperaMainWindow(QMainWindow):
 
     def _abrir_galeria_modelos(self):
         """Abre a Galeria de Modelos Prontos e Presets Acadêmicos."""
-        from ui.templates_dialog import TemplatesGalleryDialog
+        from vespera.gui.templates_dialog import TemplatesGalleryDialog
         dlg = TemplatesGalleryDialog(self)
         dlg.templateSelected.connect(self._carregar_preset)
         dlg.exec()
@@ -1285,6 +1046,17 @@ class VesperaMainWindow(QMainWindow):
         )
         if caminho:
             self._abrir_caminho_projeto(caminho)
+
+    def abrir_arquivo(self, caminho: str):
+        """Abre um projeto (.vespera/.json) ou uma planilha (.xlsx/.csv) passados ao iniciar o app."""
+        caminho = os.path.abspath(caminho)
+        if caminho.lower().endswith(EXTENSOES_PROJETO):
+            self._abrir_caminho_projeto(caminho)
+        else:
+            QMessageBox.warning(
+                self, "Arquivo não suportado",
+                f"O Vespera Sci abre projetos .vespera ou .json pela linha de comando:\n{caminho}",
+            )
 
     def _abrir_caminho_projeto(self, caminho: str):
         if not os.path.exists(caminho):
@@ -1540,7 +1312,7 @@ class VesperaMainWindow(QMainWindow):
 
     def _exportar_planilha_excel(self, caminho: str):
         # Import tardio: o openpyxl só é carregado quando o usuário exporta para Excel
-        from core.excel_exporter import (
+        from vespera.core.excel_exporter import (
             gerar_excel_barras_bytes,
             gerar_excel_dispersao_bytes,
             gerar_excel_linhas_bytes,
@@ -1597,7 +1369,7 @@ class VesperaMainWindow(QMainWindow):
 
     def _acionar_verificacao_atualizacao(self):
         try:
-            from ui.update_dialog import UpdateDialog
+            from vespera.gui.update_dialog import UpdateDialog
             dlg = UpdateDialog(self)
             dlg.exec()
         except ImportError:

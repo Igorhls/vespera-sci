@@ -10,7 +10,7 @@ from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 
-from core.sanitizer import calcular_banda_regressao, calcular_regressao_linear, formatar_numero_ptbr
+from vespera.core.sanitizer import calcular_banda_regressao, calcular_regressao_linear, formatar_numero_ptbr
 
 LADOS_EIXO = (("top", "topo"), ("right", "direita"), ("bottom", "baixo"), ("left", "esquerda"))
 COR_GRADE = "#cbd5e1"

@@ -22,11 +22,13 @@ def executando_empacotado() -> bool:
 
 
 def diretorio_codigo_fonte() -> str:
-    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    """Raiz do projeto (onde ficam main.py, assets/ e version.json): vespera/core/paths.py -> três níveis acima.
+    No executável é a pasta _internal do PyInstaller."""
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def diretorio_recursos() -> str:
-    """Pasta que contém assets/, config/ e version.json."""
+    """Pasta que contém assets/ e version.json."""
     if executando_empacotado():
         return getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
     return diretorio_codigo_fonte()
