@@ -1,0 +1,120 @@
+/* Vespera Sci — site do projeto. Mesma identidade do app: fundo cinza-claro, cartões brancos, um azul de destaque. */
+:root {
+  --fundo: #f4f6f9;
+  --cartao: #ffffff;
+  --alternado: #eef1f6;
+  --texto: #0f172a;
+  --texto-2: #475569;
+  --borda: #e2e8f0;
+  --destaque: #1d4ed8;
+  --destaque-escuro: #1e40af;
+  --raio: 12px;
+  --sombra: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .06);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--destaque); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; background: var(--alternado); padding: 1px 5px; border-radius: 4px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+pre code { background: none; padding: 0; color: inherit; }
+
+.conteudo { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+/* Topo */
+.topo { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda); }
+.topo-linha { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--texto); font-size: 1.05rem; }
+.marca:hover { text-decoration: none; }
+.marca img { border-radius: 6px; }
+nav { display: flex; align-items: center; gap: 22px; font-size: .95rem; }
+nav a { color: var(--texto-2); }
+nav a:hover { color: var(--texto); text-decoration: none; }
+
+/* Botões */
+.botao { display: inline-block; background: var(--destaque); color: #fff; padding: 11px 20px; border-radius: 10px; font-weight: 600; border: 1px solid var(--destaque); }
+.botao:hover { background: var(--destaque-escuro); text-decoration: none; }
+nav a.botao, nav a.botao:hover { color: #fff; }
+.botao-secundario { background: var(--cartao); color: var(--texto); border-color: var(--borda); }
+.botao-secundario:hover { background: var(--alternado); }
+.botao-pequeno { padding: 6px 14px; font-size: .9rem; }
+
+/* Hero */
+.hero { padding: 64px 0 56px; }
+.hero-grade { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; }
+.selo { display: inline-block; margin: 0 0 14px; padding: 4px 12px; border-radius: 999px; background: #dbe5fb; color: var(--destaque-escuro); font-size: .85rem; font-weight: 600; }
+h1 { font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.15; margin: 0 0 18px; letter-spacing: -.02em; }
+.lead { font-size: 1.12rem; color: var(--texto-2); margin: 0 0 26px; }
+.acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+.nota { color: var(--texto-2); font-size: .9rem; margin-top: 14px; }
+.hero-imagem img { border-radius: var(--raio); box-shadow: var(--sombra); border: 1px solid var(--borda); }
+
+/* Seções */
+.secao { padding: 72px 0; }
+.secao-alternada { background: var(--alternado); }
+h2 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -.01em; }
+.subtitulo { color: var(--texto-2); margin: 0 0 36px; max-width: 760px; font-size: 1.05rem; }
+h3 { margin: 0 0 8px; font-size: 1.08rem; }
+
+.cartoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 22px; }
+.cartao p { margin: 0; color: var(--texto-2); font-size: .95rem; }
+
+.recursos-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px; }
+.recursos-lista ul { margin: 0; padding-left: 18px; color: var(--texto-2); }
+.recursos-lista li { margin-bottom: 4px; }
+
+/* Galeria */
+.galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.galeria figure, .telas figure { margin: 0; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
+.galeria img { padding: 14px; background: #fff; }
+.galeria figcaption, .telas figcaption { padding: 12px 18px 16px; border-top: 1px solid var(--borda); color: var(--texto-2); font-size: .93rem; }
+.galeria figcaption strong { color: var(--texto); }
+.galeria figure:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: calc(50% - 11px); justify-self: center; }
+
+/* Telas */
+.telas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.tela-larga { grid-column: 1 / -1; }
+
+/* Download */
+.downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.download { display: flex; flex-direction: column; gap: 2px; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px 22px; color: var(--texto-2); font-size: .92rem; transition: border-color .15s, box-shadow .15s; }
+.download:hover { border-color: var(--destaque); box-shadow: var(--sombra); text-decoration: none; }
+.download-titulo { color: var(--destaque); font-weight: 700; font-size: 1.1rem; }
+.instalar { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 28px; margin-top: 36px; }
+.instalar ol { margin: 0; padding-left: 20px; color: var(--texto-2); }
+.aviso { margin-top: 28px; padding: 14px 18px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; color: #7c2d12; font-size: .95rem; }
+.aviso a { color: #9a3412; text-decoration: underline; }
+
+/* Roteiro */
+.roteiro { margin: 0; padding-left: 22px; max-width: 820px; }
+.roteiro li { margin-bottom: 14px; color: var(--texto-2); }
+.roteiro strong { color: var(--texto); }
+.etiqueta { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .78rem; font-weight: 600; vertical-align: 1px; }
+
+/* Rodapé */
+.rodape { border-top: 1px solid var(--borda); background: var(--cartao); padding: 26px 0; color: var(--texto-2); font-size: .9rem; }
+.rodape-linha { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+/* Telas estreitas */
+@media (max-width: 960px) {
+  .hero-grade { grid-template-columns: 1fr; }
+  .cartoes { grid-template-columns: repeat(2, 1fr); }
+  .recursos-lista, .instalar { grid-template-columns: 1fr; }
+  nav a:not(.botao) { display: none; }
+}
+@media (max-width: 640px) {
+  .cartoes, .galeria, .telas, .downloads { grid-template-columns: 1fr; }
+  .galeria figure:last-child:nth-child(odd) { max-width: none; }
+  .secao { padding: 52px 0; }
+}

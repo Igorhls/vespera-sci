@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vespera Sci — gráficos científicos prontos para publicação</title>
+<meta name="description" content="Vespera Sci: estúdio desktop livre para gráficos científicos (linhas, barras com desvio padrão, dispersão com regressão e IC 95%, boxplot), com exportação em PNG 300 DPI, TIFF 600 DPI, PDF e SVG.">
+<meta property="og:title" content="Vespera Sci">
+<meta property="og:description" content="Gráficos científicos prontos para publicação, 100% local e offline.">
+<meta property="og:image" content="img/telas/editor_dispersao.png">
+<link rel="icon" type="image/png" href="img/app_icon.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="conteudo topo-linha">
+    <a class="marca" href="#inicio"><img src="img/app_icon.png" alt="" width="28" height="28"> Vespera Sci</a>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#telas">Interface</a>
+      <a href="#download">Download</a>
+      <a href="#roteiro">Roteiro</a>
+      <a class="botao botao-pequeno" href="https://github.com/Igorhls/vespera-sci">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+<section class="hero">
+  <div class="conteudo hero-grade">
+    <div>
+      <p class="selo">Livre e de código aberto · Windows e macOS</p>
+      <h1>Gráficos científicos prontos para publicação, sem programar.</h1>
+      <p class="lead">Cole os dados do Excel, escolha o tipo de gráfico e exporte uma figura no padrão dos periódicos e da ABNT. Média e desvio padrão, regressão com R² e intervalo de confiança, boxplot: tudo local, offline e com seus dados no seu computador.</p>
+      <div class="acoes">
+        <a class="botao" href="#download">Baixar o Vespera Sci</a>
+        <a class="botao botao-secundario" href="#galeria">Ver exemplos</a>
+      </div>
+      <p class="nota">Versão estável atual: <a href="https://github.com/Igorhls/vespera-sci/releases/latest">ver na página de releases</a></p>
+    </div>
+    <a class="hero-imagem" href="img/telas/editor_dispersao.png">
+      <img src="img/telas/editor_dispersao.png" alt="Editor do Vespera Sci com um gráfico de dispersão, reta de regressão, equação e banda de confiança de 95%" width="1920" height="1009">
+    </a>
+  </div>
+</section>
+
+<section id="recursos" class="secao">
+  <div class="conteudo">
+    <h2>O que ele faz</h2>
+    <p class="subtitulo">Quatro tipos de gráfico pensados para dados de pesquisa, com a estatística feita do jeito certo.</p>
+    <div class="cartoes">
+      <article class="cartao">
+        <h3>Linhas</h3>
+        <p>Séries ao longo de pontos ou do tempo (P1…Pn, manhã/tarde/noite ou quantas colunas houver), com marcadores distintos, traços diferenciados e paleta monocromática para impressão.</p>
+      </article>
+      <article class="cartao">
+        <h3>Barras com desvio padrão</h3>
+        <p>Barras agrupadas com barras de erro (média ± DP) ou com o desvio como barra separada, valores sobre as barras, hachuras e espaçamento ajustável entre pares.</p>
+      </article>
+      <article class="cartao">
+        <h3>Dispersão e regressão</h3>
+        <p>Regressão linear com equação e R², e banda de confiança de 95% da reta calculada pela distribuição t de Student (n − 2 graus de liberdade).</p>
+      </article>
+      <article class="cartao">
+        <h3>Boxplot</h3>
+        <p>Quartis, mediana, média, whiskers e outliers por grupo, para comparar a distribuição entre ambientes ou tratamentos.</p>
+      </article>
+    </div>
+
+    <div class="recursos-lista">
+      <div>
+        <h3>Exportação para publicação</h3>
+        <ul>
+          <li>PNG 300 DPI e TIFF 600 DPI (compressão LZW)</li>
+          <li>PDF e SVG vetoriais, editáveis no Illustrator e no Inkscape</li>
+          <li>Planilha Excel com os dados e o gráfico nativo do Excel</li>
+          <li>Tamanho fixo da figura (216 × 135 mm), igual em qualquer tela</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Dados</h3>
+        <ul>
+          <li>Colar direto do Excel, preservando os decimais</li>
+          <li>Importar .xlsx e .csv</li>
+          <li>Estatística descritiva e calculadora rápida integradas</li>
+          <li>Desfazer e refazer na tabela</li>
+        </ul>
+      </div>
+      <div>
+        <h3>No dia a dia</h3>
+        <ul>
+          <li>Projetos em arquivo (.vespera / .json) e lista de recentes</li>
+          <li>Modelos prontos com dados de exemplo</li>
+          <li>Clique no eixo, na legenda ou na série para editar</li>
+          <li>Tema claro e escuro; atualização automática com verificação SHA-256</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="galeria" class="secao secao-alternada">
+  <div class="conteudo">
+    <h2>Galeria</h2>
+    <p class="subtitulo">Figuras exportadas pelo próprio Vespera Sci a partir dos modelos de exemplo. Clique para abrir o SVG vetorial em tamanho real.</p>
+    <div class="galeria">
+      <figure>
+        <a href="img/galeria/dispersao_ic95_equacao.svg"><img src="img/galeria/dispersao_ic95_equacao.png" alt="Dispersão URA x Ta com reta de regressão, equação, R² e banda de confiança de 95%" loading="lazy"></a>
+        <figcaption><strong>Regressão com IC 95%.</strong> Equação, R² e banda de confiança da reta pela distribuição t.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/galeria/barras_media_erro.svg"><img src="img/galeria/barras_media_erro.png" alt="Barras agrupadas de média com barras de erro de desvio padrão e hachura" loading="lazy"></a>
+        <figcaption><strong>Média ± desvio padrão.</strong> Barras de erro, hachura e legenda externa horizontal.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/galeria/linhas_dia14.svg"><img src="img/galeria/linhas_dia14.png" alt="Gráfico de linhas com três séries (manhã, tarde, noite) em dez pontos de medição" loading="lazy"></a>
+        <figcaption><strong>Séries por ponto de medição.</strong> Manhã, tarde e noite com marcadores distintos.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/galeria/dispersao_ts_ta.svg"><img src="img/galeria/dispersao_ts_ta.png" alt="Dispersão Ts x Ta com R² de 0,996, equação e banda de confiança estreita" loading="lazy"></a>
+        <figcaption><strong>Ajuste forte (R² = 0,996).</strong> A banda de confiança se estreita com o ajuste.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/galeria/barras_erro_hachuras.svg"><img src="img/galeria/barras_erro_hachuras.png" alt="Barras com média e desvio padrão como barras separadas, com hachuras e valores" loading="lazy"></a>
+        <figcaption><strong>Modelo OriginLab.</strong> Desvio como barra própria, valores e quatro padrões de preenchimento.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/galeria/linhas_monocromatico.svg"><img src="img/galeria/linhas_monocromatico.png" alt="Gráfico de linhas em escala de cinza com marcadores vazados" loading="lazy"></a>
+        <figcaption><strong>Pronto para impressão.</strong> Paleta em escala de cinza com marcadores vazados.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/galeria/boxplot_medias.svg"><img src="img/galeria/boxplot_medias.png" alt="Boxplot comparando a temperatura do ar no bosque e no estacionamento, com médias marcadas" loading="lazy"></a>
+        <figcaption><strong>Distribuição por grupo.</strong> Quartis, mediana, whiskers e média (losango).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="telas" class="secao">
+  <div class="conteudo">
+    <h2>A interface</h2>
+    <p class="subtitulo">Dados à esquerda, figura no centro e propriedades à direita. A figura na tela é exatamente a que vai para o arquivo.</p>
+    <div class="telas">
+      <figure class="tela-larga">
+        <a href="img/telas/editor_barras.png"><img src="img/telas/editor_barras.png" alt="Editor no tema claro com gráfico de barras, tabela de dados e painel de propriedades" loading="lazy"></a>
+        <figcaption>Editor de barras: tabela, figura e painel de propriedades lado a lado.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/telas/editor_linhas_escuro.png"><img src="img/telas/editor_linhas_escuro.png" alt="Editor no tema escuro com gráfico de linhas" loading="lazy"></a>
+        <figcaption>Tema escuro, com a figura sempre em fundo branco.</figcaption>
+      </figure>
+      <figure>
+        <a href="img/telas/inicio.png"><img src="img/telas/inicio.png" alt="Tela inicial com atalhos para cada tipo de gráfico e projetos recentes" loading="lazy"></a>
+        <figcaption>Tela inicial: novo gráfico por tipo, recentes e modelos.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="secao secao-alternada">
+  <div class="conteudo">
+    <h2>Download</h2>
+    <p class="subtitulo">Gratuito. Os arquivos vêm direto da página de releases do GitHub, com o SHA-256 de cada um publicado lá.</p>
+    <div class="downloads">
+      <a class="download" href="https://github.com/Igorhls/vespera-sci/releases/latest/download/VesperaSci-Windows-x64.zip">
+        <span class="download-titulo">Windows</span>
+        <span>10 e 11, 64 bits · .zip</span>
+      </a>
+      <a class="download" href="https://github.com/Igorhls/vespera-sci/releases/latest/download/VesperaSci-macOS-AppleSilicon-arm64.dmg">
+        <span class="download-titulo">macOS Apple Silicon</span>
+        <span>M1, M2, M3, M4 · .dmg</span>
+      </a>
+      <a class="download" href="https://github.com/Igorhls/vespera-sci/releases/latest/download/VesperaSci-macOS-Intel-x86_64.dmg">
+        <span class="download-titulo">macOS Intel</span>
+        <span>x86_64 · .dmg</span>
+      </a>
+    </div>
+    <div class="instalar">
+      <div>
+        <h3>Windows</h3>
+        <ol>
+          <li>Extraia o .zip numa pasta (por exemplo, Documentos\VesperaSci).</li>
+          <li>Abra o <code>VesperaSci.exe</code>.</li>
+          <li>As próximas versões são instaladas pelo próprio app.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>macOS</h3>
+        <ol>
+          <li>Abra o .dmg e arraste o Vespera Sci para Applications.</li>
+          <li>Na primeira vez, clique com o botão direito no app e escolha <em>Abrir</em>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Pelo código-fonte (Python 3.10+)</h3>
+<pre><code>git clone https://github.com/Igorhls/vespera-sci.git
+cd vespera-sci
+pip install -r requirements.txt
+python main.py</code></pre>
+      </div>
+    </div>
+    <p class="aviso">Está na versão 1.0.0 do aplicativo instalado? Atualize manualmente uma vez seguindo <a href="https://github.com/Igorhls/vespera-sci#53-atualizações">estas instruções</a>; depois disso as atualizações chegam sozinhas.</p>
+  </div>
+</section>
+
+<section id="roteiro" class="secao">
+  <div class="conteudo">
+    <h2>Para onde vamos</h2>
+    <p class="subtitulo">O objetivo é um programa completo no estilo do QGIS: instalador próprio, painéis, bibliotecas Python e integração com outras ferramentas de pesquisa.</p>
+    <ol class="roteiro">
+      <li><strong>Biblioteca e linha de comando.</strong> Pacote <code>vespera</code> com <code>vespera.core</code> para usar em scripts e gerar figuras em lote. <span class="etiqueta">em desenvolvimento</span></li>
+      <li><strong>Instalador para Windows.</strong> Atalhos, arquivos .vespera abrindo com duplo clique e desinstalador.</li>
+      <li><strong>Interface em painéis.</strong> Painéis móveis com o arranjo salvo e vários conjuntos de dados por projeto.</li>
+      <li><strong>Integração com o QGIS.</strong> Plugin para enviar a tabela de atributos de uma camada direto para o Vespera, além de console Python e plugins.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <div class="conteudo rodape-linha">
+    <span>Vespera Sci · software livre sob a licença GPL-3.0</span>
+    <span><a href="https://github.com/Igorhls/vespera-sci">Código</a> · <a href="https://github.com/Igorhls/vespera-sci/releases">Releases</a> · <a href="https://github.com/Igorhls/vespera-sci/issues">Relatar um problema</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
