@@ -107,7 +107,23 @@ O histórico de projetos (`projetos_salvos.json`) e o log de diagnóstico (`vesp
    * Clique com o **botão direito** sobre o aplicativo e selecione **Abrir**, confirmando a execução; ou
    * Acesse **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 
-### 5.3 Execução via Código-Fonte (Python 3.10+)
+### 5.3 Atualizações
+A partir da versão 1.1.0, o próprio app avisa quando há versão nova (ícone de atualização na barra superior) e se instala sozinho: no Windows a troca acontece ao fechar o Vespera Sci; no macOS o novo `.dmg` é baixado para a pasta Downloads.
+
+> **Quem usa o aplicativo instalado na versão 1.0.0 (Windows `.exe` ou macOS `.app`) precisa atualizar manualmente uma única vez.**
+> O atualizador da 1.0.0 não consegue substituir o aplicativo instalado: ele informa que a atualização foi concluída e passa a mostrar 1.1.0 no atualizador, mas o programa continua na 1.0.0 (o título da janela segue "v1.0.0"). A instalação pelo código-fonte não é afetada.
+
+**Passo a passo (versão 1.0.0 → 1.1.0 ou superior):**
+1. **Faça uma cópia de segurança dos seus projetos.** Na 1.0.0 eles ficam dentro da pasta do aplicativo. Abra cada projeto importante, clique em **Backup (.json)** e salve o arquivo nos Documentos.
+2. Feche o Vespera Sci e baixe a versão mais recente na aba de [Releases](https://github.com/Igorhls/vespera-sci/releases).
+3. Instale por cima da antiga:
+   * **Windows:** extraia o `VesperaSci-Windows-x64.zip` **na mesma pasta da instalação antiga**, substituindo os arquivos. Assim a nova versão encontra os projetos salvos e os transfere para `%APPDATA%\VesperaSci` na primeira abertura.
+   * **macOS:** abra o `.dmg` e arraste o **Vespera Sci** para **Applications**, escolhendo **Substituir**.
+4. Abra o Vespera Sci e confira se o título da janela mostra a versão nova. Se algum projeto não aparecer na lista, use **Abrir arquivo…** na tela inicial e escolha o backup do passo 1.
+
+Depois dessa atualização manual, as próximas versões chegam pelo próprio app.
+
+### 5.4 Execução via Código-Fonte (Python 3.10+)
 Caso prefira executar diretamente pelo interpretador Python:
 
 ```bash
