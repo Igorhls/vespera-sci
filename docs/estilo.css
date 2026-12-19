@@ -68,7 +68,9 @@ h3 { margin: 0 0 8px; font-size: 1.08rem; }
 
 .cartoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 22px; }
+.cartao-largo { grid-column: 1 / -1; }
 .cartao p { margin: 0; color: var(--texto-2); font-size: .95rem; }
+.cartao h3 small { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--destaque-suave, rgba(59,130,246,.12)); color: var(--destaque, #2563eb); font-size: .7rem; font-weight: 600; vertical-align: middle; }
 
 .recursos-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px; }
 .recursos-lista ul { margin: 0; padding-left: 18px; color: var(--texto-2); }

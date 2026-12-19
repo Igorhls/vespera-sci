@@ -53,6 +53,22 @@ O Vespera Sci disponibiliza quatro motores de renderização gráfica baseados e
   * Marcador de média amostral em losango vazado.
   * Opção de sobreposição de pontos experimentais reais via *jitter* aleatório controlado.
 
+### 2.5 Difração de Raios X (DRX) — canal Dev
+Fluxo do laboratório até a figura do artigo, em volta do MAUD (o Vespera prepara os dados e faz o gráfico; o
+refinamento de Rietveld continua no MAUD):
+* **Leitura direta dos arquivos do difratômetro:** Shimadzu `.RAW` (binário) e `.txt` (ASCII), PANalytical
+  `.xrdml` e texto em colunas (`.xy`, `.csv`, `.dat`, `.txt`, com vírgula ou ponto decimal). Basta arrastar os
+  arquivos para a janela.
+* **Fases a partir do CIF:** cela, simetria e átomos são lidos do arquivo `.cif`; o Vespera calcula as posições
+  dos picos (lei de Bragg) e uma intensidade aproximada (fator de estrutura com f ≈ Z e Lorentz-polarização),
+  aplica as extinções sistemáticas e marca a fase abaixo das curvas, com os índices (hkl) sobre os picos da
+  amostra que combina com a fase.
+* **Figura de publicação:** amostras empilhadas, intensidade normalizada em unidades arbitrárias (u.a.),
+  fórmula com subscrito na legenda (CeO₂) e as mesmas exportações PDF/SVG/PNG/TIFF dos outros gráficos.
+* **Arquivo para o MAUD:** só 2θ e intensidade, ponto decimal e sem cabeçalho (o passo que era feito à mão
+  no bloco de notas), para uma amostra ou em lote.
+* **Planilha:** intensidades de todas as amostras e a lista de reflexões de cada fase (2θ, d, hkl, I, multiplicidade).
+
 ---
 
 ## 3. Recursos de Interface e Produtividade
@@ -177,6 +193,25 @@ vespera versao
 
 ---
 
+### 5.6 DRX pela Linha de Comando
+
+```bash
+vespera drx converter *.RAW --pasta maud/                 # arquivos prontos para o MAUD
+vespera drx grafico a.RAW b.txt --cif CeO2.cif -o difratograma.pdf --projeto drx.vespera
+vespera drx info amostra.RAW                              # formato, faixa de 2θ, passo, radiação
+vespera drx fases CeO2.cif --faixa 10 80                  # reflexões calculadas: 2θ, d, hkl, intensidade
+```
+
+```python
+from vespera.core.drx import Fase, ler_difratograma
+
+dif = ler_difratograma("amostra.RAW")
+for r in Fase.abrir("CeO2.cif").reflexoes(dif.comprimento_onda, 10, 80):
+    print(f"{r.dois_theta:.2f}  {r.rotulo}  {r.intensidade:.0f}%")
+```
+
+---
+
 ## 6. Arquitetura do Software
 
 O código segue separação estrita de responsabilidades em camadas desacopladas:
@@ -192,7 +227,7 @@ vespera-sci/
 ├── docs/                       # Site do projeto (GitHub Pages)
 │
 └── vespera/                    # Pacote Python do Vespera Sci
-    ├── cli.py                  # Linha de comando: vespera render | info | versao
+    ├── cli.py                  # Linha de comando: vespera render | info | versao | drx
     ├── config/                 # Paletas, fontes, DEFAULT_CONFIG e modelos de dados prontos
     │   ├── presets.py
     │   └── themes.py
@@ -200,6 +235,8 @@ vespera-sci/
     │   ├── projeto.py          # Classe Projeto: abrir, salvar, renderizar e exportar um .vespera
     │   ├── renderizacao.py     # Configuração -> figura (o mesmo caminho da janela e da linha de comando)
     │   ├── plot_engine.py      # Desenho Matplotlib (Linhas, Barras, Dispersão, Boxplot)
+    │   ├── drx.py              # DRX: leitores de difratograma, CIF, reflexões (hkl) e arquivo para o MAUD
+    │   ├── drx_grafico.py      # Difratograma: amostras empilhadas, marcas das fases e índices hkl
     │   ├── sanitizer.py        # Sanitização de entradas, conversão numérica e estatística
     │   ├── excel_exporter.py   # Planilhas .xlsx com gráfico nativo do Excel
     │   ├── project_manager.py  # Lista de projetos e formato do arquivo de projeto (JSON)
@@ -208,12 +245,13 @@ vespera-sci/
     └── gui/                    # Aplicativo desktop (PySide6 / Qt)
         ├── app.py              # Inicialização da janela
         ├── main_window.py      # Janela principal, menus e projetos
-        ├── data_table_widget.py, plot_canvas_widget.py, sidebar_controls.py, home_widget.py, ...
+        ├── data_table_widget.py, drx_painel.py, plot_canvas_widget.py, sidebar_controls.py, home_widget.py, ...
         └── styles.py           # Temas Claro e Escuro (QSS)
 │
 ├── tests/                      # Suíte de testes automatizados
 │   ├── test_all.py             # Sanitização, estatística, plotagem, exportação e atualizador
-│   └── test_api_cli.py         # Biblioteca (vespera.core) e linha de comando
+│   ├── test_api_cli.py         # Biblioteca (vespera.core) e linha de comando
+│   └── test_drx.py             # DRX: leitores, CIF, reflexões, MAUD, gráfico, painel e CLI
 │
 └── .github/workflows/          # Automação de CI/CD (GitHub Actions)
     └── build.yml               # Compilação multiplataforma para Windows e macOS

@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0-dev.1",
+  "version": "1.2.0-dev.2",
   "status": "Dev",
   "release_date": "2026-12-18",
   "repo": "Igorhls/vespera-sci",
   "branch": "main",
-  "notes": "Vespera Sci 1.2.0-dev.1 (Dev) — Biblioteca Python e linha de comando. O código passou para o pacote vespera (vespera.core sem interface, vespera.gui, vespera.config): use em scripts com `from vespera.core import Projeto` e `Projeto.abrir('projeto.vespera').exportar('figura.pdf')`. Novo comando `vespera` (no Windows, vespera.exe ao lado do VesperaSci.exe): `vespera render *.vespera --formato svg` exporta figuras em lote, `vespera info projeto.vespera` mostra o resumo. Abrir o app com um projeto como argumento já carrega esse projeto. A janela, a API e a linha de comando usam o mesmo motor, então a figura é a mesma em todos. Boxplot: largura das caixas, médias, outliers e pontos agora ficam salvos no projeto."
+  "notes": "Vespera Sci 1.2.0-dev.2 (Dev) — Difração de raios X (DRX). Novo modo DRX: arraste os arquivos do difratômetro (Shimadzu .RAW/.txt, PANalytical .xrdml, .xy, .csv) e os .cif das fases. Sai o difratograma pronto para publicar, com as amostras empilhadas, a fase marcada abaixo das curvas e os índices (hkl) sobre os picos. O botão \"Exportar para o MAUD\" grava cada amostra só com 2θ e intensidade (ponto decimal, sem cabeçalho), o formato que o MAUD abre direto. A planilha Excel traz as intensidades e a lista de reflexões de cada fase. Na linha de comando: `vespera drx converter *.RAW`, `vespera drx grafico a.RAW --cif fase.cif -o figura.pdf`, `vespera drx info` e `vespera drx fases`. As intensidades calculadas das fases são aproximadas (servem para identificar picos; o refinamento continua no MAUD)."
 }

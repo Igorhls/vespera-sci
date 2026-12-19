@@ -34,18 +34,24 @@ vespera-sci/
 ├── VesperaSci.spec         # PyInstaller: VesperaSci.exe (janela) + vespera.exe (console, só no Windows)
 ├── docs/                   # Site do GitHub Pages (index.html, estilo.css, img/)
 └── vespera/
-    ├── cli.py              # vespera render | info | versao
+    ├── cli.py              # vespera render | info | versao | drx (converter, grafico, info, fases)
     ├── config/             # presets.py (modelos com dados), themes.py (paletas, fontes, DEFAULT_CONFIG)
     ├── core/               # NUNCA importar PySide6 aqui (teste test_nucleo_nao_carrega_o_qt)
     │   ├── projeto.py      # Projeto: de_dict/abrir/salvar/para_dict/metadados/renderizar/exportar/resumo
     │   ├── renderizacao.py # renderizar(tipo, df, cfg, meta, fig=None), exportar_figura, cores/hachuras/legenda
+    │   ├── drx.py          # DRX: Difratograma, ler_difratograma (Shimadzu RAW/ASCII, XRDML, colunas), CIF
+    │   │                   #   (parser próprio, operações de simetria sem eval), Fase.reflexoes, MAUD
+    │   ├── drx_grafico.py  # renderizar_difratograma (tipo "drx"; opções drx_* no DEFAULT_CONFIG)
     │   ├── plot_engine.py, sanitizer.py, excel_exporter.py, project_manager.py, paths.py, updater.py
-    └── gui/                # app.py (executar), main_window.py, sidebar_controls.py, plot_canvas_widget.py, ...
+    └── gui/                # app.py (executar), main_window.py, drx_painel.py, sidebar_controls.py, plot_canvas_widget.py, ...
 ```
 
 Regras:
 * A janela desenha com `vespera.core.renderizacao.renderizar` e lê projetos com `Projeto.de_dict`; a CLI usa os
   mesmos caminhos, então a figura é a mesma. Ao mudar o desenho, mude no núcleo, não na GUI.
+* Modo DRX: o painel da esquerda é um QStackedWidget (`table_widget` ou `drx_painel`); `_painel_dados()` devolve o
+  painel do modo atual. As fases ficam no projeto com o texto do CIF (`config["drx_fases"]`). Não incluir CIFs de
+  bases comerciais (ICSD) no repositório: o exemplo de CeO2 é gerado em código (`fase_exemplo_ceo2`).
 * Exportação de figura sempre por `exportar_figura` (PNG 300 DPI, TIFF 600 DPI LZW, PDF, SVG; bbox tight).
 * Toda chave nova de configuração entra em `DEFAULT_CONFIG` e é lida/escrita em `sidebar_controls.carregar_config`
   e `obter_config`.

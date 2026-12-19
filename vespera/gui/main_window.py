@@ -39,12 +39,14 @@ from PySide6.QtWidgets import (
 
 from vespera.config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
 from vespera.config.themes import DEFAULT_CONFIG
+from vespera.core.drx import COLUNA_2THETA, EXTENSOES_DIFRATOGRAMA
 from vespera.core.projeto import EXTENSOES_PROJETO, Projeto
 from vespera.core.renderizacao import renderizar, rotulos_barras
 from vespera.core.paths import diretorio_recursos
 from vespera.core.project_manager import ProjectManager
 from vespera.core.updater import ler_versao_local
 from vespera.gui.data_table_widget import DataTableWidget
+from vespera.gui.drx_painel import DrxPainel
 from vespera.gui.icons import get_icon
 from vespera.gui.plot_canvas_widget import PlotCanvasWidget
 from vespera.gui.home_widget import TelaInicial
@@ -206,6 +208,10 @@ class VesperaMainWindow(QMainWindow):
     # -----------------------------------------------------------------------
     def _ao_carregar_projeto(self):
         """Chamado sempre que um projeto/modelo/planilha é carregado: atualiza o seletor e abre o editor."""
+        drx = self.tipo_grafico_atual == "drx"
+        self.painel_esquerdo.setCurrentWidget(self.drx_painel if drx else self.table_widget)
+        if drx:
+            self.sidebar.configurar_modo("drx")
         self._atualizar_botoes_modo()
         self._mostrar_editor()
 
@@ -227,7 +233,7 @@ class VesperaMainWindow(QMainWindow):
 
     def _recentes_para_inicio(self, limite: int = 6):
         """Projetos salvos, do atualizado mais recentemente para o mais antigo."""
-        nomes_tipo = {"linhas": "Linhas", "barras": "Barras", "dispersao": "Dispersão", "boxplot": "Boxplot"}
+        nomes_tipo = {"linhas": "Linhas", "barras": "Barras", "dispersao": "Dispersão", "boxplot": "Boxplot", "drx": "DRX"}
 
         def _data(p):
             try:
@@ -251,7 +257,9 @@ class VesperaMainWindow(QMainWindow):
             "dispersao": "Criar Novo — Dispersão (X vs Y)",
             "boxplot": "Criar Novo — Boxplot (Distribuição)",
         }
-        if tipo in modelos_em_branco:
+        if tipo == "drx":
+            self._novo_projeto_drx()
+        elif tipo in modelos_em_branco:
             self._carregar_preset(modelos_em_branco[tipo])
         else:
             self._novo_projeto_em_branco()
@@ -295,8 +303,8 @@ class VesperaMainWindow(QMainWindow):
         self.sidebar.mostrar_contexto(tipo)
 
     def _alternar_tabela(self):
-        visivel = not self.table_widget.isVisible()
-        self.table_widget.setVisible(visivel)
+        visivel = not self.painel_esquerdo.isVisible()
+        self.painel_esquerdo.setVisible(visivel)
         self.btn_toggle_table.setChecked(visivel)
 
     def _alternar_grafico(self):
@@ -412,6 +420,7 @@ class VesperaMainWindow(QMainWindow):
 
         # Os três painéis são criados antes da barra superior, que usa o menu de exportação do gráfico
         self.table_widget = DataTableWidget()
+        self.drx_painel = DrxPainel()
         self.plot_widget = PlotCanvasWidget()
         self.sidebar = SidebarControlsWidget()
 
@@ -498,6 +507,9 @@ class VesperaMainWindow(QMainWindow):
         self.btn_modo_barras = _botao_modo("Barras", "chart-bar", "Barras agrupadas com média e desvio padrão", "barras")
         self.btn_modo_dispersao = _botao_modo("Dispersão", "chart-scatter", "Dispersão X × Y com regressão linear e R²", "dispersao")
         self.btn_modo_boxplot = _botao_modo("Boxplot", "box-plot", "Distribuição: mediana, quartis e outliers", "boxplot")
+        self.btn_modo_drx = _botao_modo(
+            "DRX", "chart-drx", "Difração de raios X: difratogramas, fases (CIF) com hkl e arquivo para o MAUD", "drx"
+        )
         header_layout.addWidget(trilho)
 
         header_layout.addStretch()
@@ -550,14 +562,18 @@ class VesperaMainWindow(QMainWindow):
         # -------------------------------------------------------------------
         # 2. Três áreas: Dados (esquerda) | Figura (centro) | Propriedades (direita)
         # -------------------------------------------------------------------
-        self.table_widget.setObjectName("painelEsquerdo")
-        self.table_widget.setAttribute(Qt.WA_StyledBackground, True)
-        self.table_widget.setMinimumWidth(300)
+        # Painel da esquerda: tabela (gráficos comuns) ou painel de difratogramas (DRX)
+        self.painel_esquerdo = QStackedWidget()
+        self.painel_esquerdo.addWidget(self.table_widget)
+        self.painel_esquerdo.addWidget(self.drx_painel)
+        self.painel_esquerdo.setObjectName("painelEsquerdo")
+        self.painel_esquerdo.setAttribute(Qt.WA_StyledBackground, True)
+        self.painel_esquerdo.setMinimumWidth(300)
         self.sidebar.setObjectName("painelDireito")
 
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.setHandleWidth(1)
-        self.splitter.addWidget(self.table_widget)
+        self.splitter.addWidget(self.painel_esquerdo)
         self.splitter.addWidget(self.plot_widget)
         self.splitter.addWidget(self.sidebar)
         self.splitter.setCollapsible(0, True)
@@ -584,7 +600,7 @@ class VesperaMainWindow(QMainWindow):
             self.txt_nome_projeto, trilho, self.btn_toggle_table, self.btn_toggle_submenu,
             self.btn_salvar_proj, self.btn_exportar, *self._separadores_editor,
         ]
-        self._permitir_paineis_estreitos(self.table_widget, self.sidebar)
+        self._permitir_paineis_estreitos(self.table_widget, self.drx_painel, self.sidebar)
 
         # Barra de status inferior
         self.status_bar = QStatusBar()
@@ -600,6 +616,9 @@ class VesperaMainWindow(QMainWindow):
 
         self.table_widget.dataOrMetaChanged.connect(self._on_table_meta_changed)
         self.table_widget.hideRequested.connect(self._alternar_tabela)
+        self.drx_painel.alterado.connect(self._on_drx_alterado)
+        self.drx_painel.importarSolicitado.connect(self._importar_arquivos_drx)
+        self.setAcceptDrops(True)
 
         self.plot_widget.seriesVisibilityChanged.connect(self.atualizar_grafico)
         self.plot_widget.exportExcelRequested.connect(self._exportar_planilha_excel)
@@ -634,7 +653,9 @@ class VesperaMainWindow(QMainWindow):
         self.btn_modo_barras.setObjectName("btnSegmentActive" if self.tipo_grafico_atual == "barras" else "btnSegment")
         self.btn_modo_dispersao.setObjectName("btnSegmentActive" if self.tipo_grafico_atual == "dispersao" else "btnSegment")
         self.btn_modo_boxplot.setObjectName("btnSegmentActive" if self.tipo_grafico_atual == "boxplot" else "btnSegment")
-        for btn in (self.btn_modo_linhas, self.btn_modo_barras, self.btn_modo_dispersao, self.btn_modo_boxplot):
+        self.btn_modo_drx.setObjectName("btnSegmentActive" if self.tipo_grafico_atual == "drx" else "btnSegment")
+        for btn in (self.btn_modo_linhas, self.btn_modo_barras, self.btn_modo_dispersao, self.btn_modo_boxplot,
+                    self.btn_modo_drx):
             # Opção ativa com ícone no azul de destaque; as demais em cinza neutro
             cor = ACCENT if btn.objectName() == "btnSegmentActive" else ICONE_NEUTRO
             btn.setIcon(get_icon(btn.property("icone_modo"), color=cor, size=16))
@@ -644,7 +665,9 @@ class VesperaMainWindow(QMainWindow):
     def _alternar_modo(self, novo_modo: str):
         if novo_modo == self.tipo_grafico_atual:
             return
-        if novo_modo == "barras":
+        if novo_modo == "drx":
+            self._novo_projeto_drx()
+        elif novo_modo == "barras":
             self._carregar_preset("Ta (°C) — Média e Desvio Padrão (Modelo OriginLab da Pesquisa)")
         elif novo_modo == "dispersao":
             self._carregar_preset("BOSQUE — URA x Ta (Regressão R² = 0,334)")
@@ -821,11 +844,80 @@ class VesperaMainWindow(QMainWindow):
 
         self.sidebar.carregar_config(cfg, tipo)
         self.plot_widget.carregar_estado_series(cfg)
-        self.table_widget.carregar_dados_e_meta(tipo, df_alvo, titulo_dia, titulo_grafico, min_y, max_y, cfg)
+        if tipo == "drx":
+            self.drx_painel.carregar(df_alvo, cfg, titulo_dia, titulo_grafico)
+            self._sincronizar_rotulos_drx_na_sidebar()
+        else:
+            self.table_widget.carregar_dados_e_meta(tipo, df_alvo, titulo_dia, titulo_grafico, min_y, max_y, cfg)
         self._ao_carregar_projeto()
         self.atualizar_grafico()
 
+    # -----------------------------------------------------------------------
+    # Modo DRX
+    # -----------------------------------------------------------------------
+    def _novo_projeto_drx(self, arquivos: list = None):
+        """Projeto de DRX: com arquivos, importa-os; sem arquivos, abre o exemplo (CeO2 simulado)."""
+        proj = Projeto(tipo="drx")
+        payload = proj.para_dict()
+        payload["nome_projeto"] = "Difratogramas" if arquivos else "Exemplo DRX — CeO2"
+        self.caminho_arquivo_atual = None
+        self._aplicar_projeto_dict(payload)
+        if arquivos:
+            # Começa vazio (sem o exemplo) e importa os arquivos do usuário
+            cfg = proj.config_completa()
+            cfg["drx_fases"] = []
+            self.drx_painel.carregar(pd.DataFrame({COLUNA_2THETA: []}), cfg, "Difratogramas", "")
+            n = self.drx_painel.importar_arquivos(arquivos)
+            self.status_bar.showMessage(f"{n} arquivo(s) de DRX importado(s).", 8000)
+        self._atualizar_titulo_janela()
+
+    def _on_drx_alterado(self):
+        self._sincronizar_rotulos_drx_na_sidebar()
+        self.atualizar_grafico()
+
+    def _sincronizar_rotulos_drx_na_sidebar(self):
+        for campo_side, campo_drx in ((self.sidebar.txt_rotulo_x, self.drx_painel.txt_rotulo_x),
+                                      (self.sidebar.txt_rotulo_y, self.drx_painel.txt_rotulo_y)):
+            if campo_side.text() != campo_drx.text():
+                campo_side.blockSignals(True)
+                campo_side.setText(campo_drx.text())
+                campo_side.blockSignals(False)
+
+    def _painel_dados(self):
+        return self.drx_painel if self.tipo_grafico_atual == "drx" else self.table_widget
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        """Arquivos soltos na janela: projetos abrem; difratogramas e CIFs vão para o modo DRX."""
+        caminhos = [u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()]
+        if not caminhos:
+            return
+        event.acceptProposedAction()
+        projetos = [c for c in caminhos if c.lower().endswith(EXTENSOES_PROJETO)]
+        if projetos:
+            self._abrir_caminho_projeto(projetos[0])
+            return
+        self._importar_arquivos_drx(caminhos)
+
+    def _importar_arquivos_drx(self, caminhos: list):
+        exemplo_aberto = self.txt_nome_projeto.text().startswith("Exemplo DRX")
+        if self.tipo_grafico_atual == "drx" and self.paginas.currentIndex() == 1 and not exemplo_aberto:
+            self.drx_painel.importar_arquivos(caminhos)
+        else:
+            self._novo_projeto_drx(caminhos)
+        self._mostrar_editor()
+
     def _on_sidebar_config_changed(self):
+        if self.tipo_grafico_atual == "drx":
+            for campo_side, campo_drx in ((self.sidebar.txt_rotulo_x, self.drx_painel.txt_rotulo_x),
+                                          (self.sidebar.txt_rotulo_y, self.drx_painel.txt_rotulo_y)):
+                if campo_side.text() != campo_drx.text():
+                    campo_drx.blockSignals(True)
+                    campo_drx.setText(campo_side.text())
+                    campo_drx.blockSignals(False)
         side_passo = self.sidebar.spn_intervalo_ticks_y.value()
         if abs(self.table_widget.spn_intervalo_ticks_y.value() - side_passo) > 1e-4:
             self.table_widget.spn_intervalo_ticks_y.blockSignals(True)
@@ -894,10 +986,13 @@ class VesperaMainWindow(QMainWindow):
             self._executar_atualizacao_grafico()
 
     def _executar_atualizacao_grafico(self):
-        df = self.table_widget.obter_dataframe_atual()
-        meta = self.table_widget.obter_metadados()
+        painel = self._painel_dados()
+        df = painel.obter_dataframe_atual()
+        meta = painel.obter_metadados()
         cfg = self.sidebar.obter_config()
         cfg.update(self.plot_widget.obter_estado_series())
+        if self.tipo_grafico_atual == "drx":
+            cfg.update(self.drx_painel.obter_config())
 
         self.plot_widget.configurar_modo(self.tipo_grafico_atual, rotulos_barras(meta))
         self.plot_widget.definir_nome_base_exportacao(meta["titulo_dia"] or self.txt_nome_projeto.text())
@@ -922,9 +1017,12 @@ class VesperaMainWindow(QMainWindow):
         self.plot_widget.atualizar_canvas()
 
     def _construir_payload_atual(self) -> dict:
-        meta = self.table_widget.obter_metadados()
+        painel = self._painel_dados()
+        meta = painel.obter_metadados()
         cfg = self.sidebar.obter_config()
         cfg.update(self.plot_widget.obter_estado_series())
+        if self.tipo_grafico_atual == "drx":
+            cfg.update(self.drx_painel.obter_config())
         cfg.update({
             "rotulo_x": meta["rotulo_x"],
             "rotulo_y": meta["rotulo_y"],
@@ -939,7 +1037,7 @@ class VesperaMainWindow(QMainWindow):
         return self.project_manager.construir_payload(
             nome_projeto=nome,
             tipo_grafico=self.tipo_grafico_atual,
-            df=self.table_widget.obter_dataframe_atual(),
+            df=painel.obter_dataframe_atual(),
             titulo_dia=meta["titulo_dia"],
             titulo_grafico=meta["titulo_grafico"],
             min_y=meta["min_y"],
@@ -957,7 +1055,7 @@ class VesperaMainWindow(QMainWindow):
             act_vazio.setEnabled(False)
             menu.addAction(act_vazio)
             return
-        nomes_tipo = {"linhas": "Linhas", "barras": "Barras", "dispersao": "Dispersão", "boxplot": "Boxplot"}
+        nomes_tipo = {"linhas": "Linhas", "barras": "Barras", "dispersao": "Dispersão", "boxplot": "Boxplot", "drx": "DRX"}
         for nome, p in projetos.items():
             tipo_str = nomes_tipo.get(p.get("tipo_grafico"), "Linhas")
             data_str = p.get("atualizado_em", "")
@@ -1052,6 +1150,8 @@ class VesperaMainWindow(QMainWindow):
         caminho = os.path.abspath(caminho)
         if caminho.lower().endswith(EXTENSOES_PROJETO):
             self._abrir_caminho_projeto(caminho)
+        elif caminho.lower().endswith(EXTENSOES_DIFRATOGRAMA + (".cif",)):
+            self._importar_arquivos_drx([caminho])
         else:
             QMessageBox.warning(
                 self, "Arquivo não suportado",
@@ -1319,6 +1419,9 @@ class VesperaMainWindow(QMainWindow):
         )
 
         try:
+            if self.tipo_grafico_atual == "drx":
+                self._exportar_excel_drx(caminho)
+                return
             df = self.table_widget.obter_dataframe_atual()
             meta = self.table_widget.obter_metadados()
             if self.tipo_grafico_atual == "linhas":
@@ -1366,6 +1469,23 @@ class VesperaMainWindow(QMainWindow):
         except Exception as e:
             logger.exception("Erro ao exportar planilha Excel")
             QMessageBox.critical(self, "Erro ao Exportar Planilha Excel", str(e))
+
+    def _exportar_excel_drx(self, caminho: str):
+        """Planilha do DRX: intensidades por amostra e a lista de reflexões de cada fase."""
+        from vespera.core.drx import fase_do_dict
+
+        cfg = self.drx_painel.obter_config()
+        meta = self.drx_painel.obter_metadados()
+        with pd.ExcelWriter(caminho, engine="openpyxl") as escritor:
+            self.drx_painel.obter_dataframe_atual().to_excel(escritor, sheet_name="Difratogramas", index=False)
+            for dados in cfg["drx_fases"]:
+                fase = fase_do_dict(dados)
+                linhas = [{"2θ (°)": round(r.dois_theta, 3), "d (Å)": round(r.d, 4), "hkl": r.rotulo,
+                           "I rel. (%)": round(r.intensidade, 1), "Multiplicidade": r.multiplicidade}
+                          for r in fase.reflexoes(cfg["drx_comprimento_onda"], meta["min_x"], meta["max_x"])]
+                nome = "".join(ch for ch in fase.nome if ch not in "[]:*?/\\")[:24] or "Fase"
+                pd.DataFrame(linhas).to_excel(escritor, sheet_name=f"Fase {nome}", index=False)
+        QMessageBox.information(self, "Planilha Exportada", f"Planilha Excel salva em:\n{caminho}")
 
     def _acionar_verificacao_atualizacao(self):
         try:

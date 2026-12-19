@@ -40,10 +40,16 @@ PADROES_POR_TIPO = {
     "dispersao": {"titulo_dia": "BOSQUE URA x Ta", "titulo_grafico": "BOSQUE URA x Ta", "min_y": 34.5, "max_y": 38.0},
     "barras": {"titulo_dia": "TA", "titulo_grafico": "", "min_y": 0.0, "max_y": 35.0},
     "linhas": {"titulo_dia": "Dia 14 de agosto", "titulo_grafico": "DIA 14 DE AGOSTO - BOSQUE", "min_y": 24.0, "max_y": 33.0},
+    "drx": {"titulo_dia": "Difratogramas", "titulo_grafico": "", "min_y": 0.0, "max_y": 0.0},
 }
+ROTULOS_PADRAO_DRX = {"rotulo_x": "2θ (graus)", "rotulo_y": "Intensidade (u.a.)"}
 
 
 def _dados_exemplo(tipo: str) -> pd.DataFrame:
+    if tipo == "drx":
+        from vespera.core.drx import projeto_exemplo_dict
+
+        return projeto_exemplo_dict()["df"]
     if tipo == "dispersao":
         return PRESETS_DISPERSAO["BOSQUE — URA x Ta (Regressão R² = 0,334)"]["df"].copy()
     if tipo == "barras":
@@ -104,6 +110,10 @@ class Projeto:
         self.min_y = float(padroes["min_y"] if min_y is None else min_y)
         self.max_y = float(padroes["max_y"] if max_y is None else max_y)
         self.config = dict(config or {})
+        if dados is None and tipo == "drx" and "drx_fases" not in self.config:
+            from vespera.core.drx import projeto_exemplo_dict
+
+            self.config.update(projeto_exemplo_dict()["config"])  # exemplo vem com a fase CeO2 marcada
         self.nome = nome or self.titulo_dia or "Meu Projeto"
         self.caminho = None
 
@@ -163,6 +173,8 @@ class Projeto:
     def metadados(self) -> dict:
         """Títulos, rótulos e limites dos eixos, como a janela os mostra ao abrir o projeto."""
         cfg = self.config_completa()
+        if self.tipo == "drx":
+            return self._metadados_drx(cfg)
         meta = {
             "titulo_grafico": self.titulo_grafico,
             "rotulo_x": str(cfg.get("rotulo_x", _rotulo_x_padrao(self.tipo))),
@@ -182,6 +194,18 @@ class Projeto:
             if valor is None:
                 valor = getattr(x, func)() if x is not None and len(x) else padrao
             meta[chave] = round(float(valor), 1)
+        return meta
+
+    def _metadados_drx(self, cfg: dict) -> dict:
+        meta = {"titulo_grafico": self.titulo_grafico, "min_y": 0.0, "max_y": 0.0}
+        for chave, padrao in ROTULOS_PADRAO_DRX.items():
+            meta[chave] = str(self.config.get(chave) or padrao)
+        x = pd.to_numeric(self.dados.iloc[:, 0], errors="coerce").dropna() if len(self.dados.columns) else []
+        for chave, func, padrao in (("min_x", "min", 10.0), ("max_x", "max", 80.0)):
+            valor = self.config.get(chave)
+            if valor is None:
+                valor = getattr(x, func)() if len(x) else padrao
+            meta[chave] = round(float(valor), 2)
         return meta
 
     def renderizar(self, fig=None):

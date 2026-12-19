@@ -218,7 +218,7 @@ class PlotCanvasWidget(QWidget):
         series_layout.setContentsMargins(12, 8, 12, 8)
         series_layout.setSpacing(10)
 
-        lbl_vis = QLabel("<b>Séries:</b>")
+        lbl_vis = self.lbl_series = QLabel("<b>Séries:</b>")
         series_layout.addWidget(lbl_vis)
 
         # Checkboxes modo linhas
@@ -360,6 +360,8 @@ class PlotCanvasWidget(QWidget):
         is_barras = tipo_grafico == "barras"
         is_dispersao = tipo_grafico == "dispersao"
         is_boxplot = tipo_grafico == "boxplot"
+        # DRX: amostras e fases são ligadas/desligadas no painel da esquerda
+        self.lbl_series.setVisible(tipo_grafico != "drx")
 
         for chk in (self.chk_box_bosque, self.chk_box_estac):
             chk.setVisible(is_boxplot)
