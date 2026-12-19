@@ -24,6 +24,7 @@ TIPOS_GRAFICO = (
     ("linhas", "Linhas", "chart-line", "Séries ao longo de pontos ou do tempo"),
     ("dispersao", "Dispersão", "chart-scatter", "Regressão linear, R² e intervalo de confiança"),
     ("boxplot", "Boxplot", "box-plot", "Quartis, outliers e média por grupo"),
+    ("drx", "Difração (DRX)", "chart-drx", "Difratogramas, fases do CIF com hkl e arquivo para o MAUD"),
 )
 
 
@@ -66,7 +67,7 @@ class CartaoTipo(QPushButton):
 class TelaInicial(QScrollArea):
     """Página inicial mostrada ao abrir o app e ao clicar na marca Vespera Sci."""
 
-    novoGrafico = Signal(str)  # "linhas", "barras", "dispersao" ou "boxplot"
+    novoGrafico = Signal(str)  # "linhas", "barras", "dispersao", "boxplot" ou "drx"
     abrirProjetoSalvo = Signal(str)  # nome do projeto salvo
     continuarEdicao = Signal()
     abrirArquivo = Signal()

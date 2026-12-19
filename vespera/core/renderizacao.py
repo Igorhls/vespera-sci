@@ -30,7 +30,7 @@ from vespera.core.plot_engine import (
     renderizar_grafico_linhas,
 )
 
-TIPOS_GRAFICO = ("linhas", "barras", "dispersao", "boxplot")
+TIPOS_GRAFICO = ("linhas", "barras", "dispersao", "boxplot", "drx")
 
 # Tamanho da figura exportada (o mesmo da folha mostrada na janela)
 LARGURA_FIGURA_POL = 8.5
@@ -256,6 +256,11 @@ def renderizar(tipo: str, df, cfg: dict, meta: dict, fig=None, series_linhas=Non
     if fig is None:
         # Mesmo tamanho da folha da janela: a exportação sai idêntica à da interface
         fig = Figure(figsize=(LARGURA_FIGURA_POL, ALTURA_FIGURA_POL), dpi=100)
+    if tipo == "drx":
+        # Import tardio: o módulo de DRX (CIF, reflexões) só carrega quando há um difratograma
+        from vespera.core.drx_grafico import renderizar_difratograma
+
+        return renderizar_difratograma(df, cfg, meta, fig=fig, bordas=bordas, ticks=ticks, legenda=legenda)
     comuns = {
         "df": df,
         "titulo_grafico": meta["titulo_grafico"],

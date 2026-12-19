@@ -259,6 +259,18 @@ DEFAULT_CONFIG = {
     "mostrar_medias": True,
     "mostrar_outliers": True,
     "mostrar_pontos_jitter": False,
+    # Difração de raios X (DRX)
+    "drx_fases": [],  # [{"nome", "cif", "cor", "visivel"}]: o CIF vai dentro do projeto
+    "drx_amostras_ocultas": [],
+    "drx_comprimento_onda": 1.5406,  # Cu Kα1 (Å)
+    "drx_normalizar": True,  # cada amostra de 0 a 100 (u.a.)
+    "drx_empilhar": True,
+    "drx_espacamento": 15.0,  # folga entre amostras empilhadas (% da altura de uma amostra)
+    "drx_mostrar_hkl": True,
+    "drx_hkl_minimo": 8.0,
+    "drx_hkl_amostra": "Automático",  # amostra que recebe os índices hkl (ou o nome de uma amostra)  # só rotula reflexões acima dessa intensidade relativa (%)
+    "drx_espessura": 1.0,
+    "drx_rotulo_amostras": "Legenda",  # "Legenda" ou "Ao lado da curva"
     "show_pontos_dispersao": True,
     "show_reta_dispersao": True,
     "show_r2_dispersao": True,
