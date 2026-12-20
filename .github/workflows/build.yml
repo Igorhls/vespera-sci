@@ -130,9 +130,11 @@ jobs:
           - runner: macos-15
             rotulo: Apple Silicon (arm64)
             artefato: VesperaSci-macOS-AppleSilicon-arm64
+            plataforma: macosx_13_0_arm64
           - runner: macos-15-intel
             rotulo: Intel (x86_64)
             artefato: VesperaSci-macOS-Intel-x86_64
+            plataforma: macosx_13_0_x86_64
     steps:
       - name: Obter Código
         uses: actions/checkout@v4
@@ -143,8 +145,14 @@ jobs:
           python-version: "3.11"
 
       - name: Instalar Dependências
+        # O runner roda macOS 15: sem isto o pip escolhe wheels que só funcionam no macOS 14+
+        # (PySide6 6.12, numpy com Accelerate) e o app fecha ao abrir em Macs mais antigos.
+        # Baixamos as wheels de execução para o macOS 13 (o mínimo, igual a LSMinimumSystemVersion
+        # no VesperaSci.spec) e instalamos só a partir delas.
         run: |
           python -m pip install --upgrade pip
+          pip download --only-binary=:all: --platform ${{ matrix.plataforma }} -r requirements.txt -d wheels_macos
+          pip install --no-index --find-links wheels_macos -r requirements.txt
           pip install -r requirements-dev.txt
 
       - name: Gerar Ícone ICNS do macOS

@@ -91,5 +91,11 @@ if MACOS:
         icon="assets/app_icon.icns",
         bundle_identifier="com.vesperasci.app",
         version=VERSAO,
-        info_plist={"CFBundleDisplayName": "Vespera Sci", "NSHighResolutionCapable": True},
+        info_plist={
+            "CFBundleDisplayName": "Vespera Sci",
+            "NSHighResolutionCapable": True,
+            # Com isto, um Mac abaixo do mínimo mostra um aviso claro em vez de abrir e fechar.
+            # Tem de bater com a plataforma macosx_13_0 do workflow de build.
+            "LSMinimumSystemVersion": "13.0",
+        },
     )
