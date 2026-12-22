@@ -97,11 +97,12 @@ Sugestões para depois do DRX e do FRX, escolhidas por serem muito usadas em mat
 - **Por que importa:** é a primeira impressão de quem baixa. Extrair um `.zip` confunde muita gente e deixa o programa "solto" numa pasta qualquer.
 - **Depende de:** nada; pode ser feito a qualquer momento. Cuidado necessário: instalar na pasta do usuário (sem pedir senha de administrador), para a atualização automática continuar funcionando. Assinar o instalador digitalmente evita o aviso "o Windows protegeu o computador".
 
-### 3.2 Interface em painéis — **Planejado**
+### 3.2 Interface em painéis — **Em andamento**
 
 - **O que é:** hoje a janela tem três áreas fixas (dados, figura, propriedades). A ideia é ter painéis que se soltam, mudam de lugar e são lembrados, e vários conjuntos de dados no mesmo projeto (por exemplo, todas as amostras de DRX de uma vez).
 - **Por que importa:** quando o Vespera passar a fazer gráficos, tabelas e análises de várias técnicas, uma janela fixa fica apertada. Cada pessoa organiza o espaço como trabalha.
 - **Depende de:** etapa 1.1 (o desenho já foi separado da janela). Fica mais útil quando os módulos de dados (etapa 2) existirem.
+- **Já pronto (canal Dev, 1.2.0-dev.5):** uma coluna de ícones à esquerda abre dados, estatística, calculadora e colagem, um painel por vez; clicar de novo fecha e o gráfico fica com a tela. As propriedades abrem ao clicar no gráfico e fecham sozinhas em telas de notebook. A escala de espaçamento, fontes e cantos é única (grade de 4 px).
 
 ### 3.3 Integração com o QGIS — **Em andamento (base pronta)**
 
@@ -168,7 +169,7 @@ Sugestões para depois do DRX e do FRX, escolhidas por serem muito usadas em mat
 | 2.4 | FRX | Planejado | 2.2, 2.3 |
 | 2.5 | FTIR/Raman, UV-Vis, TGA/DSC, BET, granulometria | Planejado | 2.2, 2.3 |
 | 3.1 | Instalador para Windows | Planejado | — |
-| 3.2 | Interface em painéis | Planejado | 1.1 |
+| 3.2 | Interface em painéis | Em andamento | 1.1 |
 | 3.3 | Plugin do QGIS | Em andamento (base pronta) | 1.1 |
 | 4.1 | Identidade visual própria | Planejado | 3.2 |
 | 4.2 | Videoaulas curtas | Planejado | 2.3, 3.2, 4.1 |

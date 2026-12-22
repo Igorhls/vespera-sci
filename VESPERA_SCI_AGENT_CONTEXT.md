@@ -56,6 +56,10 @@ Regras:
   grade de 4 px); cores, de `styles.py` (`THEME_LIGHT`/`THEME_DARK`). Não usar números soltos em `setSpacing`,
   `setContentsMargins` ou `font-size`. Não pôr `min-height` em seletores genéricos do QSS: ele passa por cima do
   `setMinimumHeight` dos widgets (quebrou os cartões da tela inicial).
+* Barra de atividades (`gui/barra_atividades.py`): ícones à esquerda abrem as seções do painel da esquerda
+  (`SECOES_PAINEL`, na ordem das abas da tabela, cuja barra de abas fica escondida) e as propriedades. O painel da
+  esquerda fica em `moldura_esquerda` (título + fechar + `painel_esquerdo`). Para saber se um painel está aberto use
+  `isHidden()`, não `isVisible()`: o editor fica escondido atrás da tela inicial e `isVisible()` dá falso.
 * Sugestão automática: `vespera.core.sugestao` (sem Qt) analisa o arquivo e monta o `Projeto`; a janela só mostra
   o cartão (`gui/sugestao_dialog.py`). Arraste, "Importar planilha" e arquivos da linha de comando passam por
   `_sugerir_para_arquivos`. Um módulo novo (FRX etc.) deve ensinar `analisar_arquivos` a reconhecer seus arquivos.

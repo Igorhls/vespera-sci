@@ -74,6 +74,7 @@ refinamento de Rietveld continua no MAUD):
 ## 3. Recursos de Interface e Produtividade
 
 * **Início Limpo e Modular:** A aplicação inicializa em branco por padrão, permitindo montar experimentos do zero com facilidade (`Ctrl+N`), preservando sessões e projetos anteriores.
+* **Gráfico em Primeiro Plano (canal Dev):** Uma coluna de ícones à esquerda do editor abre os painéis sob demanda: Dados, Estatística, Calculadora e Colar do Excel (um por vez; clicar de novo no ícone fecha o painel) e, embaixo, Propriedades. Clicar no eixo, na legenda ou numa série abre as propriedades já no elemento clicado. Em janelas com menos de 1500 px de largura, as propriedades começam fechadas para o gráfico não ficar espremido.
 * **Arraste o Arquivo e Receba uma Sugestão (canal Dev):** Solte na janela uma planilha (`.xlsx`, `.xls`, `.csv`, `.tsv`, `.txt`, com vírgula ou ponto decimal), um difratograma ou um `.cif`. Um cartão diz o que o arquivo parece ser e oferece as ações possíveis, com a recomendada em destaque: colunas de média e desvio (nomes com "DP", "desvio", "SD", "erro") viram barras com barra de erro; duas colunas numéricas viram dispersão com regressão; várias medidas com muitas linhas viram boxplot; séries ao longo de uma coluna em ordem viram linhas. Os nomes das colunas entram nos eixos e na legenda. O mesmo caminho vale para "Importar planilha" e para arquivos abertos pela linha de comando.
 * **Galeria de Modelos Prontos (Templates):** Acesso rápido a modelos pré-configurados e dados experimentais de referência para séries temporais, barras com desvio, dispersão com regressão e diagramas de boxplot.
 * **Séries e Colunas Dinâmicas:** Adicione (`+ Série`) ou remova (`- Série`) colunas livremente no modo de séries temporais. Dê duplo clique no cabeçalho de qualquer coluna para renomeá-la de forma imediata.
@@ -264,6 +265,7 @@ vespera-sci/
         ├── main_window.py      # Janela principal, menus e projetos
         ├── data_table_widget.py, drx_painel.py, plot_canvas_widget.py, sidebar_controls.py, home_widget.py, ...
         ├── sugestao_dialog.py  # Cartão de sugestão ao soltar ou abrir um arquivo
+        ├── barra_atividades.py # Coluna de ícones que abre cada painel sob demanda
         ├── design.py           # Escala única de espaçamento, fontes e cantos (grade de 4 px)
         └── styles.py           # Temas Claro e Escuro (QSS)
 │
@@ -271,7 +273,8 @@ vespera-sci/
 │   ├── test_all.py             # Sanitização, estatística, plotagem, exportação e atualizador
 │   ├── test_api_cli.py         # Biblioteca (vespera.core) e linha de comando
 │   ├── test_drx.py             # DRX: leitores, CIF, reflexões, MAUD, gráfico, painel e CLI
-│   └── test_sugestao.py        # Sugestão automática: leitura de planilhas, regras, gráficos e cartão
+│   ├── test_sugestao.py        # Sugestão automática: leitura de planilhas, regras, gráficos e cartão
+│   └── test_interface.py       # Janela: barra de atividades, painéis sob demanda e arquivo solto
 │
 └── .github/workflows/          # Automação de CI/CD (GitHub Actions)
     └── build.yml               # Compilação multiplataforma para Windows e macOS

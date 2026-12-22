@@ -324,6 +324,27 @@ def build_qss(theme: dict) -> str:
     QWidget#painelEsquerdo {{
         background-color: {theme['bg_card']};
     }}
+    QWidget#molduraEsquerda {{
+        background-color: {theme['bg_card']};
+    }}
+    /* Barra de atividades: coluna de ícones à esquerda do editor */
+    QFrame#barraAtividades {{
+        background-color: {theme['bg_card']};
+        border: none;
+        border-right: 1px solid {theme['border_subtle']};
+    }}
+    QPushButton#btnAtividade {{
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: {Raio.CONTROLE}px;
+        padding: 0px;
+    }}
+    QPushButton#btnAtividade:hover {{
+        background-color: {theme['bg_hover']};
+    }}
+    QPushButton#btnAtividade:checked {{
+        background-color: {theme['accent_soft']};
+    }}
     QScrollArea#painelDireito {{
         background-color: {theme['bg_card']};
     }}

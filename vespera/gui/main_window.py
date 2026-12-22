@@ -45,6 +45,7 @@ from vespera.core.sugestao import analisar_arquivos, montar_projeto
 from vespera.core.paths import diretorio_recursos
 from vespera.core.project_manager import ProjectManager
 from vespera.core.updater import ler_versao_local
+from vespera.gui.barra_atividades import BarraAtividades
 from vespera.gui.data_table_widget import DataTableWidget
 from vespera.gui.design import Esp
 from vespera.gui.drx_painel import DrxPainel
@@ -56,6 +57,17 @@ from vespera.gui.sugestao_dialog import SugestaoDialog
 from vespera.gui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
 
 logger = logging.getLogger(__name__)
+
+
+# Seções do painel da esquerda, na ordem das abas da tabela: ícone e nome
+SECOES_PAINEL = {
+    "dados": ("table", "Dados"),
+    "estatistica": ("activity", "Estatística"),
+    "calculadora": ("calculator", "Calculadora"),
+    "colar": ("clipboard", "Colar do Excel"),
+}
+# Abaixo desta largura de janela, dados + gráfico + propriedades não cabem bem lado a lado
+LARGURA_TRES_PAINEIS = 1500
 
 
 class VesperaMainWindow(QMainWindow):
@@ -201,9 +213,60 @@ class VesperaMainWindow(QMainWindow):
         return menu
 
     def _alternar_submenu(self):
-        visivel = not self.sidebar.isVisible()
+        visivel = self.sidebar.isHidden()
         self.sidebar.setVisible(visivel)
-        self.btn_toggle_submenu.setChecked(visivel)
+        self.barra_atividades.definir_marcado("propriedades", visivel)
+
+    # -----------------------------------------------------------------------
+    # Barra de atividades: cada ícone abre uma seção do painel da esquerda; o ícone ativo fecha
+    # -----------------------------------------------------------------------
+    def _secao_atual(self) -> str:
+        if self.tipo_grafico_atual == "drx":
+            return "dados"
+        return list(SECOES_PAINEL)[max(0, self.table_widget.tabs.currentIndex())]
+
+    def _on_atividade(self, chave: str):
+        if chave == "propriedades":
+            self._alternar_submenu()
+            return
+        aberto = not self.moldura_esquerda.isHidden()
+        if aberto and chave == self._secao_atual():
+            self.moldura_esquerda.setVisible(False)
+        else:
+            if self.tipo_grafico_atual != "drx":
+                self.table_widget.tabs.setCurrentIndex(list(SECOES_PAINEL).index(chave))
+            self.moldura_esquerda.setVisible(True)
+        self._sincronizar_barra_atividades()
+
+    def _sincronizar_barra_atividades(self):
+        if not hasattr(self, "barra_atividades"):
+            return
+        drx = self.tipo_grafico_atual == "drx"
+        for chave in list(SECOES_PAINEL)[1:]:
+            self.barra_atividades.mostrar_item(chave, not drx)
+        secao = self._secao_atual()
+        self.lbl_titulo_painel.setText("DIFRATOGRAMAS" if drx else SECOES_PAINEL[secao][1].upper())
+        self.barra_atividades.definir_ativo(list(SECOES_PAINEL), secao if not self.moldura_esquerda.isHidden() else None)
+        self.barra_atividades.definir_marcado("propriedades", not self.sidebar.isHidden())
+
+    def _ajustar_paineis_a_largura(self, largura_anterior: int, largura: int):
+        """Telas estreitas: as propriedades fecham para o gráfico não ficar espremido (abrem ao clicar nele)."""
+        limite = LARGURA_TRES_PAINEIS
+        if largura < limite <= largura_anterior and not self.sidebar.isHidden() and not self.moldura_esquerda.isHidden():
+            self._alternar_submenu()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "barra_atividades"):
+            self._ajustar_paineis_a_largura(event.oldSize().width(), event.size().width())
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not getattr(self, "_largura_inicial_ajustada", False):
+            self._largura_inicial_ajustada = True
+            if self.width() < LARGURA_TRES_PAINEIS and not self.sidebar.isHidden():
+                self._alternar_submenu()
+            self._sincronizar_barra_atividades()
 
     # -----------------------------------------------------------------------
     # Tela inicial e editor
@@ -215,6 +278,7 @@ class VesperaMainWindow(QMainWindow):
         if drx:
             self.sidebar.configurar_modo("drx")
         self._atualizar_botoes_modo()
+        self._sincronizar_barra_atividades()
         self._mostrar_editor()
 
     def _mostrar_editor(self):
@@ -300,14 +364,13 @@ class VesperaMainWindow(QMainWindow):
 
     def _mostrar_contexto(self, tipo: str):
         """Clique no gráfico: abre o painel de propriedades já nas opções do elemento clicado."""
-        if not self.sidebar.isVisible():
+        if self.sidebar.isHidden():
             self._alternar_submenu()
         self.sidebar.mostrar_contexto(tipo)
 
     def _alternar_tabela(self):
-        visivel = not self.painel_esquerdo.isVisible()
-        self.painel_esquerdo.setVisible(visivel)
-        self.btn_toggle_table.setChecked(visivel)
+        self.moldura_esquerda.setVisible(self.moldura_esquerda.isHidden())
+        self._sincronizar_barra_atividades()
 
     def _alternar_grafico(self):
         # A figura é a área central e fica sempre visível; Ctrl+G apenas a devolve ao foco
@@ -530,18 +593,12 @@ class VesperaMainWindow(QMainWindow):
             header_layout.addWidget(btn)
             return btn
 
-        # Painéis laterais (o gráfico, no centro, fica sempre visível)
-        self.btn_toggle_table = _botao_icone("table", "Mostrar/ocultar o painel de dados (Ctrl+T)", self._alternar_tabela, True)
-        self.btn_toggle_submenu = _botao_icone(
-            "sliders", "Mostrar/ocultar o painel de propriedades (Ctrl+E)", self._alternar_submenu, True
-        )
-        sep_paineis = self._separador_vertical()
-        header_layout.addWidget(sep_paineis)
+        # Os painéis abrem pela barra de atividades, à esquerda do editor
         self.btn_toggle_theme = _botao_icone("moon", "Ativar modo escuro", self._alternar_tema)
         self.btn_check_update = _botao_icone("refresh", "Verificar atualizações", self._acionar_verificacao_atualizacao)
         sep_acoes = self._separador_vertical()
         header_layout.addWidget(sep_acoes)
-        self._separadores_editor = [sep_paineis, sep_acoes]
+        self._separadores_editor = [sep_acoes]
 
         self.btn_salvar_proj = QPushButton("Salvar")
         self.btn_salvar_proj.setIcon(get_icon("save", color=ICONE_NEUTRO, size=15))
@@ -572,10 +629,42 @@ class VesperaMainWindow(QMainWindow):
         self.painel_esquerdo.setAttribute(Qt.WA_StyledBackground, True)
         self.painel_esquerdo.setMinimumWidth(380)  # abaixo disso os campos de número ficam ilegíveis
         self.sidebar.setObjectName("painelDireito")
+        # As abas da tabela viram ícones da barra de atividades; o painel ganha um título simples
+        self.table_widget.tabs.tabBar().hide()
+        self.table_widget.tabs.currentChanged.connect(lambda _i: self._sincronizar_barra_atividades())
+
+        self.moldura_esquerda = QWidget()
+        self.moldura_esquerda.setObjectName("molduraEsquerda")
+        self.moldura_esquerda.setAttribute(Qt.WA_StyledBackground, True)
+        moldura_layout = QVBoxLayout(self.moldura_esquerda)
+        moldura_layout.setContentsMargins(0, 0, 0, 0)
+        moldura_layout.setSpacing(0)
+        cabecalho_painel = QHBoxLayout()
+        cabecalho_painel.setContentsMargins(Esp.L, Esp.M, Esp.S, 0)
+        self.lbl_titulo_painel = QLabel("DADOS")
+        self.lbl_titulo_painel.setObjectName("rotuloSecao")
+        cabecalho_painel.addWidget(self.lbl_titulo_painel)
+        cabecalho_painel.addStretch()
+        btn_fechar_painel = QPushButton()
+        btn_fechar_painel.setObjectName("btnIcon")
+        btn_fechar_painel.setIcon(get_icon("x", color=ICONE_NEUTRO, size=16))
+        btn_fechar_painel.setToolTip("Fechar o painel (Ctrl+T)")
+        btn_fechar_painel.setAccessibleName("Fechar o painel")
+        btn_fechar_painel.setCursor(Qt.PointingHandCursor)
+        btn_fechar_painel.clicked.connect(self._alternar_tabela)
+        cabecalho_painel.addWidget(btn_fechar_painel)
+        moldura_layout.addLayout(cabecalho_painel)
+        moldura_layout.addWidget(self.painel_esquerdo, 1)
+
+        self.barra_atividades = BarraAtividades()
+        for chave, (icone, dica) in SECOES_PAINEL.items():
+            self.barra_atividades.adicionar(chave, icone, dica)
+        self.barra_atividades.adicionar("propriedades", "sliders", "Propriedades do gráfico (Ctrl+E)", embaixo=True)
+        self.barra_atividades.ativado.connect(self._on_atividade)
 
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.setHandleWidth(1)
-        self.splitter.addWidget(self.painel_esquerdo)
+        self.splitter.addWidget(self.moldura_esquerda)
         self.splitter.addWidget(self.plot_widget)
         self.splitter.addWidget(self.sidebar)
         self.splitter.setCollapsible(0, True)
@@ -594,12 +683,18 @@ class VesperaMainWindow(QMainWindow):
         self.tela_inicial = TelaInicial()
         self.paginas = QStackedWidget()
         self.paginas.addWidget(self.tela_inicial)
-        self.paginas.addWidget(self.splitter)
+        editor = QWidget()
+        editor_layout = QHBoxLayout(editor)
+        editor_layout.setContentsMargins(0, 0, 0, 0)
+        editor_layout.setSpacing(0)
+        editor_layout.addWidget(self.barra_atividades)
+        editor_layout.addWidget(self.splitter, 1)
+        self.paginas.addWidget(editor)
         root_layout.addWidget(self.paginas, stretch=1)
 
         # Itens da barra superior que só fazem sentido com um gráfico aberto
         self._itens_so_editor = [
-            self.txt_nome_projeto, trilho, self.btn_toggle_table, self.btn_toggle_submenu,
+            self.txt_nome_projeto, trilho,
             self.btn_salvar_proj, self.btn_exportar, *self._separadores_editor,
         ]
         self._permitir_paineis_estreitos(self.table_widget, self.drx_painel, self.sidebar)

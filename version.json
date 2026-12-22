@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0-dev.4",
+  "version": "1.2.0-dev.5",
   "status": "Dev",
   "release_date": "2026-12-22",
   "repo": "Igorhls/vespera-sci",
   "branch": "main",
-  "notes": "Vespera Sci 1.2.0-dev.4 (Dev) — Arraste o arquivo e o Vespera sugere o que fazer. Solte na janela uma planilha (.xlsx, .csv, .txt, com vírgula ou ponto decimal), um difratograma ou um .cif: um cartão diz o que o arquivo parece ser e oferece os gráficos que fazem sentido, com o recomendado em destaque. Média com desvio vira barras com barra de erro, duas colunas viram dispersão com regressão, várias medidas viram boxplot, séries em ordem viram linhas; os nomes das colunas entram nos eixos e na legenda. \"Importar planilha\" usa o mesmo cartão. Na linha de comando: `vespera sugerir medidas.xlsx` e `vespera sugerir medidas.xlsx --acao barras -o figura.pdf`."
+  "notes": "Vespera Sci 1.2.0-dev.5 (Dev) — O gráfico em primeiro plano. Uma coluna de ícones à esquerda abre os painéis sob demanda: Dados, Estatística, Calculadora e Colar do Excel, um por vez (clicar de novo fecha e o gráfico fica com a tela) e, embaixo, Propriedades. Clicar no eixo, na legenda ou numa série abre as propriedades já no elemento clicado; em telas de notebook elas começam fechadas. Continua valendo a novidade da 1.2.0-dev.4: arraste uma planilha, um difratograma ou um CIF para a janela e o Vespera sugere o que fazer com ele."
 }
