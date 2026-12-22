@@ -74,6 +74,7 @@ refinamento de Rietveld continua no MAUD):
 ## 3. Recursos de Interface e Produtividade
 
 * **Início Limpo e Modular:** A aplicação inicializa em branco por padrão, permitindo montar experimentos do zero com facilidade (`Ctrl+N`), preservando sessões e projetos anteriores.
+* **Arraste o Arquivo e Receba uma Sugestão (canal Dev):** Solte na janela uma planilha (`.xlsx`, `.xls`, `.csv`, `.tsv`, `.txt`, com vírgula ou ponto decimal), um difratograma ou um `.cif`. Um cartão diz o que o arquivo parece ser e oferece as ações possíveis, com a recomendada em destaque: colunas de média e desvio (nomes com "DP", "desvio", "SD", "erro") viram barras com barra de erro; duas colunas numéricas viram dispersão com regressão; várias medidas com muitas linhas viram boxplot; séries ao longo de uma coluna em ordem viram linhas. Os nomes das colunas entram nos eixos e na legenda. O mesmo caminho vale para "Importar planilha" e para arquivos abertos pela linha de comando.
 * **Galeria de Modelos Prontos (Templates):** Acesso rápido a modelos pré-configurados e dados experimentais de referência para séries temporais, barras com desvio, dispersão com regressão e diagramas de boxplot.
 * **Séries e Colunas Dinâmicas:** Adicione (`+ Série`) ou remova (`- Série`) colunas livremente no modo de séries temporais. Dê duplo clique no cabeçalho de qualquer coluna para renomeá-la de forma imediata.
 * **Gerenciamento de Arquivos de Projeto (`.json`, compatível com `.vespera`):** Salve e reabra projetos completos em arquivos independentes com atalhos padrão (`Ctrl+O`, `Ctrl+S`, `Ctrl+Shift+S`) e histórico persistente de projetos recentes.
@@ -193,7 +194,22 @@ vespera versao
 
 ---
 
-### 5.6 DRX pela Linha de Comando
+### 5.6 Sugestão pela Linha de Comando
+
+```bash
+vespera sugerir medidas.xlsx                                  # o que o arquivo parece ser e as ações possíveis
+vespera sugerir medidas.xlsx --acao barras -o figura.pdf      # monta o gráfico sugerido (--projeto barras.vespera)
+```
+
+```python
+from vespera.core.sugestao import analisar_arquivos, montar_projeto
+
+analise = analisar_arquivos(["medidas.xlsx"])
+proj = montar_projeto(analise, analise.acoes[0].id)   # a primeira ação é a recomendada
+proj.exportar("figura.pdf")
+```
+
+### 5.7 DRX pela Linha de Comando
 
 ```bash
 vespera drx converter *.RAW --pasta maud/                 # arquivos prontos para o MAUD
@@ -227,7 +243,7 @@ vespera-sci/
 ├── docs/                       # Site do projeto (GitHub Pages)
 │
 └── vespera/                    # Pacote Python do Vespera Sci
-    ├── cli.py                  # Linha de comando: vespera render | info | versao | drx
+    ├── cli.py                  # Linha de comando: vespera render | info | versao | drx | sugerir
     ├── config/                 # Paletas, fontes, DEFAULT_CONFIG e modelos de dados prontos
     │   ├── presets.py
     │   └── themes.py
@@ -237,6 +253,7 @@ vespera-sci/
     │   ├── plot_engine.py      # Desenho Matplotlib (Linhas, Barras, Dispersão, Boxplot)
     │   ├── drx.py              # DRX: leitores de difratograma, CIF, reflexões (hkl) e arquivo para o MAUD
     │   ├── drx_grafico.py      # Difratograma: amostras empilhadas, marcas das fases e índices hkl
+    │   ├── sugestao.py         # Arquivo solto -> o que ele parece ser -> gráfico montado (planilhas, DRX, CIF)
     │   ├── sanitizer.py        # Sanitização de entradas, conversão numérica e estatística
     │   ├── excel_exporter.py   # Planilhas .xlsx com gráfico nativo do Excel
     │   ├── project_manager.py  # Lista de projetos e formato do arquivo de projeto (JSON)
@@ -246,12 +263,15 @@ vespera-sci/
         ├── app.py              # Inicialização da janela
         ├── main_window.py      # Janela principal, menus e projetos
         ├── data_table_widget.py, drx_painel.py, plot_canvas_widget.py, sidebar_controls.py, home_widget.py, ...
+        ├── sugestao_dialog.py  # Cartão de sugestão ao soltar ou abrir um arquivo
+        ├── design.py           # Escala única de espaçamento, fontes e cantos (grade de 4 px)
         └── styles.py           # Temas Claro e Escuro (QSS)
 │
 ├── tests/                      # Suíte de testes automatizados
 │   ├── test_all.py             # Sanitização, estatística, plotagem, exportação e atualizador
 │   ├── test_api_cli.py         # Biblioteca (vespera.core) e linha de comando
-│   └── test_drx.py             # DRX: leitores, CIF, reflexões, MAUD, gráfico, painel e CLI
+│   ├── test_drx.py             # DRX: leitores, CIF, reflexões, MAUD, gráfico, painel e CLI
+│   └── test_sugestao.py        # Sugestão automática: leitura de planilhas, regras, gráficos e cartão
 │
 └── .github/workflows/          # Automação de CI/CD (GitHub Actions)
     └── build.yml               # Compilação multiplataforma para Windows e macOS

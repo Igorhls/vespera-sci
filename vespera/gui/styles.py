@@ -255,6 +255,32 @@ def build_qss(theme: dict) -> str:
         font-size: {Fonte.SUBTITULO}px;
         font-weight: 600;
     }}
+    /* Cartão de sugestão (arquivo solto na janela) */
+    QPushButton#cartaoAcao, QPushButton#cartaoAcaoRecomendada {{
+        background-color: {theme['bg_card']};
+        border: 1px solid {theme['border']};
+        border-radius: {Raio.CARTAO}px;
+        text-align: left;
+        padding: 0px;
+    }}
+    QPushButton#cartaoAcaoRecomendada {{
+        background-color: {theme['accent_soft']};
+        border: 1px solid {theme['accent']};
+    }}
+    QPushButton#cartaoAcao:hover, QPushButton#cartaoAcaoRecomendada:hover {{
+        border-color: {theme['accent']};
+    }}
+    QPushButton#cartaoAcao:focus, QPushButton#cartaoAcaoRecomendada:focus {{
+        border: 2px solid {theme['border_focus']};
+    }}
+    QLabel#seloRecomendado {{
+        background-color: {theme['accent']};
+        color: {theme['accent_text']};
+        border-radius: {Raio.PEQUENO}px;
+        padding: {Esp.XXS}px {Esp.S}px;
+        font-size: {Fonte.ROTULO}px;
+        font-weight: 600;
+    }}
     QFrame#listaRecentes {{
         background-color: {theme['bg_card']};
         border: 1px solid {theme['border_subtle']};

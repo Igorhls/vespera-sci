@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0-dev.3",
+  "version": "1.2.0-dev.4",
   "status": "Dev",
   "release_date": "2026-12-22",
   "repo": "Igorhls/vespera-sci",
   "branch": "main",
-  "notes": "Vespera Sci 1.2.0-dev.3 (Dev) — Interface mais alinhada. O painel da esquerda não fica mais escondido embaixo da área do gráfico: os campos e a tabela cabem em qualquer largura do painel (mínimo de 380 px). Espaçamentos, fontes e cantos agora seguem uma escala única (grade de 4 px, cinco tamanhos de fonte), e os textos de apoio usam a cor do tema, legíveis também no tema escuro. Continua tudo do DRX da 1.2.0-dev.2."
+  "notes": "Vespera Sci 1.2.0-dev.4 (Dev) — Arraste o arquivo e o Vespera sugere o que fazer. Solte na janela uma planilha (.xlsx, .csv, .txt, com vírgula ou ponto decimal), um difratograma ou um .cif: um cartão diz o que o arquivo parece ser e oferece os gráficos que fazem sentido, com o recomendado em destaque. Média com desvio vira barras com barra de erro, duas colunas viram dispersão com regressão, várias medidas viram boxplot, séries em ordem viram linhas; os nomes das colunas entram nos eixos e na legenda. \"Importar planilha\" usa o mesmo cartão. Na linha de comando: `vespera sugerir medidas.xlsx` e `vespera sugerir medidas.xlsx --acao barras -o figura.pdf`."
 }

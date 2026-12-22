@@ -10,7 +10,6 @@ import os
 import threading
 from datetime import datetime
 
-import numpy as np
 import pandas as pd
 from PySide6.QtCore import QSettings, QTimer, Qt, Signal
 from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
@@ -39,9 +38,10 @@ from PySide6.QtWidgets import (
 
 from vespera.config.presets import PRESETS_BARRAS, PRESETS_BOXPLOT, PRESETS_DISPERSAO, PRESETS_LINHAS
 from vespera.config.themes import DEFAULT_CONFIG
-from vespera.core.drx import COLUNA_2THETA, EXTENSOES_DIFRATOGRAMA
+from vespera.core.drx import COLUNA_2THETA, EXTENSOES_DIFRATOGRAMA, converter_para_maud
 from vespera.core.projeto import EXTENSOES_PROJETO, Projeto
 from vespera.core.renderizacao import renderizar, rotulos_barras
+from vespera.core.sugestao import analisar_arquivos, montar_projeto
 from vespera.core.paths import diretorio_recursos
 from vespera.core.project_manager import ProjectManager
 from vespera.core.updater import ler_versao_local
@@ -52,6 +52,7 @@ from vespera.gui.icons import get_icon
 from vespera.gui.plot_canvas_widget import PlotCanvasWidget
 from vespera.gui.home_widget import TelaInicial
 from vespera.gui.sidebar_controls import ColorButton, SidebarControlsWidget
+from vespera.gui.sugestao_dialog import SugestaoDialog
 from vespera.gui.styles import ACCENT, ICONE_NEUTRO, THEME_DARK, THEME_LIGHT, build_palette, build_qss
 
 logger = logging.getLogger(__name__)
@@ -901,7 +902,68 @@ class VesperaMainWindow(QMainWindow):
         if projetos:
             self._abrir_caminho_projeto(projetos[0])
             return
-        self._importar_arquivos_drx(caminhos)
+        # Já num difratograma: amostras e CIFs entram direto nele, sem perguntar
+        so_drx = all(c.lower().endswith(EXTENSOES_DIFRATOGRAMA + (".cif",)) for c in caminhos)
+        exemplo_aberto = self.txt_nome_projeto.text().startswith("Exemplo DRX")
+        if so_drx and self.tipo_grafico_atual == "drx" and self.paginas.currentIndex() == 1 and not exemplo_aberto:
+            self._importar_arquivos_drx(caminhos)
+            return
+        self._sugerir_para_arquivos(caminhos)
+
+    # -----------------------------------------------------------------------
+    # Sugestão automática (arquivo solto ou aberto): vespera.core.sugestao
+    # -----------------------------------------------------------------------
+    def _sugerir_para_arquivos(self, caminhos: list):
+        """Mostra o que o arquivo parece ser e faz a ação que o usuário escolher."""
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            analise = analisar_arquivos(caminhos)
+        finally:
+            QApplication.restoreOverrideCursor()
+        if analise.tipo == "projeto":
+            self._abrir_caminho_projeto(analise.caminhos[0])
+            return
+        dialogo = SugestaoDialog(analise, self)
+        if dialogo.exec() and dialogo.acao_escolhida:
+            self._executar_acao_sugerida(analise, dialogo.acao_escolhida)
+
+    def _executar_acao_sugerida(self, analise, acao: str):
+        if acao == "drx_grafico":
+            self._importar_arquivos_drx(analise.caminhos)
+            return
+        if acao == "drx_maud":
+            self._converter_para_maud(analise.caminhos)
+            return
+        try:
+            proj = montar_projeto(analise, acao)
+        except (ValueError, KeyError, IndexError) as e:
+            logger.exception("Falha ao montar o gráfico sugerido")
+            QMessageBox.warning(self, "Não deu para montar o gráfico", str(e))
+            return
+        payload = proj.para_dict()
+        payload["nome_projeto"] = analise.nome
+        self.caminho_arquivo_atual = None
+        self._aplicar_projeto_dict(payload)
+        self._mostrar_editor()
+        self._atualizar_titulo_janela()
+        nomes = {"barras": "barras", "linhas": "linhas", "dispersao": "dispersão", "boxplot": "boxplot"}
+        self.status_bar.showMessage(
+            f"{os.path.basename(analise.caminhos[0])} aberto como gráfico de {nomes.get(acao, acao)}. "
+            "Confira os dados na tabela à esquerda.", 10000)
+
+    def _converter_para_maud(self, caminhos: list):
+        amostras = [c for c in caminhos if not c.lower().endswith(".cif")]
+        pasta = QFileDialog.getExistingDirectory(
+            self, "Pasta para os arquivos do MAUD", os.path.dirname(amostras[0]) if amostras else "")
+        if not pasta:
+            return
+        resultados = converter_para_maud(amostras, pasta)
+        ok = [d for _, d, e in resultados if d]
+        erros = [f"{os.path.basename(o)}: {e}" for o, d, e in resultados if e]
+        texto = f"{len(ok)} arquivo(s) gravado(s) em:\n{pasta}"
+        if erros:
+            texto += "\n\nNão converti:\n" + "\n".join(erros)
+        (QMessageBox.warning if erros else QMessageBox.information)(self, "Arquivos para o MAUD", texto)
 
     def _importar_arquivos_drx(self, caminhos: list):
         exemplo_aberto = self.txt_nome_projeto.text().startswith("Exemplo DRX")
@@ -1147,17 +1209,12 @@ class VesperaMainWindow(QMainWindow):
             self._abrir_caminho_projeto(caminho)
 
     def abrir_arquivo(self, caminho: str):
-        """Abre um projeto (.vespera/.json) ou uma planilha (.xlsx/.csv) passados ao iniciar o app."""
+        """Abre um projeto (.vespera/.json); outros arquivos (planilhas, difratogramas) passam pela sugestão."""
         caminho = os.path.abspath(caminho)
         if caminho.lower().endswith(EXTENSOES_PROJETO):
             self._abrir_caminho_projeto(caminho)
-        elif caminho.lower().endswith(EXTENSOES_DIFRATOGRAMA + (".cif",)):
-            self._importar_arquivos_drx([caminho])
         else:
-            QMessageBox.warning(
-                self, "Arquivo não suportado",
-                f"O Vespera Sci abre projetos .vespera ou .json pela linha de comando:\n{caminho}",
-            )
+            self._sugerir_para_arquivos([caminho])
 
     def _abrir_caminho_projeto(self, caminho: str):
         if not os.path.exists(caminho):
@@ -1316,100 +1373,13 @@ class VesperaMainWindow(QMainWindow):
     def _importar_planilha(self):
         caminho, _ = QFileDialog.getOpenFileName(
             self,
-            "Importar Planilha (.xlsx ou .csv)",
+            "Importar planilha ou arquivo de dados",
             "",
-            "Planilhas (*.xlsx *.csv)",
+            "Planilhas e dados (*.xlsx *.xls *.csv *.tsv *.txt);;Difratogramas e CIF (*.raw *.xrdml *.xy *.cif);;"
+            "Todos os arquivos (*.*)",
         )
-        if not caminho:
-            return
-        try:
-            df_up = pd.read_csv(caminho) if caminho.lower().endswith(".csv") else pd.read_excel(caminho)
-            col_map = {}
-            for c in df_up.columns:
-                c_clean = str(c).strip().lower()
-                if "ponto" in c_clean:
-                    col_map[c] = "Pontos"
-                elif "manh" in c_clean or "manha" in c_clean:
-                    col_map[c] = "Manha"
-                elif "tarde" in c_clean:
-                    col_map[c] = "Tarde"
-                elif "noite" in c_clean:
-                    col_map[c] = "Noite"
-
-            df_mapped = df_up.rename(columns=col_map)
-            cols_req = ["Pontos", "Manha", "Tarde", "Noite"]
-            nome_base = os.path.splitext(os.path.basename(caminho))[0]
-            cfg = self.sidebar.obter_config()
-
-            if all(c in df_mapped.columns for c in cols_req):
-                self.tipo_grafico_atual = "linhas"
-                self.nome_projeto_atual = nome_base
-                self.txt_nome_projeto.setText(nome_base)
-                self.table_widget.carregar_dados_e_meta(
-                    "linhas",
-                    df_mapped[cols_req].copy(),
-                    nome_base,
-                    f"{nome_base.upper()} - BOSQUE",
-                    24.0,
-                    33.0,
-                    cfg,
-                )
-                self._ao_carregar_projeto()
-                self.atualizar_grafico()
-                self.status_bar.showMessage(f"Planilha '{os.path.basename(caminho)}' importada com sucesso (Linhas).")
-            elif len(df_up.columns) in (2, 3):
-                # Importar como dispersão X vs Y
-                if len(df_up.columns) == 2:
-                    df_disp = pd.DataFrame({
-                        "Ponto": [f"P{i+1}" for i in range(len(df_up))],
-                        "X": pd.to_numeric(df_up.iloc[:, 0].astype(str).str.replace(",", "."), errors="coerce"),
-                        "Y": pd.to_numeric(df_up.iloc[:, 1].astype(str).str.replace(",", "."), errors="coerce"),
-                    })
-                    col_x_name = str(df_up.columns[0])
-                    col_y_name = str(df_up.columns[1])
-                else:
-                    df_disp = pd.DataFrame({
-                        "Ponto": df_up.iloc[:, 0].astype(str),
-                        "X": pd.to_numeric(df_up.iloc[:, 1].astype(str).str.replace(",", "."), errors="coerce"),
-                        "Y": pd.to_numeric(df_up.iloc[:, 2].astype(str).str.replace(",", "."), errors="coerce"),
-                    })
-                    col_x_name = str(df_up.columns[1])
-                    col_y_name = str(df_up.columns[2])
-
-                self.tipo_grafico_atual = "dispersao"
-                self.nome_projeto_atual = nome_base
-                self.txt_nome_projeto.setText(nome_base)
-                cfg["rotulo_x"] = col_x_name
-                cfg["rotulo_y"] = col_y_name
-                min_x = float(np.nanfloor(df_disp["X"].min())) if not df_disp["X"].isna().all() else 0.0
-                max_x = float(np.nanceil(df_disp["X"].max())) if not df_disp["X"].isna().all() else 10.0
-                min_y = float(np.nanfloor(df_disp["Y"].min())) if not df_disp["Y"].isna().all() else 0.0
-                max_y = float(np.nanceil(df_disp["Y"].max())) if not df_disp["Y"].isna().all() else 10.0
-                self.sidebar.carregar_config(cfg, "dispersao")
-                self.table_widget.carregar_dados_e_meta(
-                    "dispersao",
-                    df_disp,
-                    nome_base,
-                    f"{col_x_name} x {col_y_name}",
-                    min_y,
-                    max_y,
-                    cfg,
-                    min_x=min_x,
-                    max_x=max_x,
-                )
-                self._ao_carregar_projeto()
-                self.atualizar_grafico()
-                self.status_bar.showMessage(f"Planilha '{os.path.basename(caminho)}' importada com sucesso (Dispersão X vs Y).")
-            else:
-                QMessageBox.warning(
-                    self,
-                    "Colunas Não Reconhecidas",
-                    "A planilha deve conter 4 colunas para Linhas (Pontos, Manha, Tarde, Noite) "
-                    "ou 2 a 3 colunas para Dispersão (Ponto, X, Y).",
-                )
-        except Exception as e:
-            logger.exception("Erro ao ler planilha")
-            QMessageBox.critical(self, "Erro ao Ler Planilha", str(e))
+        if caminho:
+            self._sugerir_para_arquivos([caminho])
 
     def _exportar_planilha_excel(self, caminho: str):
         # Import tardio: o openpyxl só é carregado quando o usuário exporta para Excel

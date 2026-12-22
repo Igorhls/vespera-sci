@@ -128,7 +128,10 @@ class TelaInicial(QScrollArea):
         titulo = QLabel("Novo gráfico")
         titulo.setObjectName("tituloInicial")
         esquerda.addWidget(titulo)
-        subtitulo = QLabel("Escolha o tipo. Você cola os dados na tabela e o gráfico se monta ao lado.")
+        subtitulo = QLabel(
+            "Escolha o tipo e cole os dados na tabela, ou arraste uma planilha ou um difratograma "
+            "para esta janela: o Vespera diz o que dá para fazer com ele."
+        )
         subtitulo.setObjectName("textoSuave")
         subtitulo.setWordWrap(True)
         esquerda.addWidget(subtitulo)

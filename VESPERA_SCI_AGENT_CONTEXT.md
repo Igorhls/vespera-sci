@@ -56,6 +56,9 @@ Regras:
   grade de 4 px); cores, de `styles.py` (`THEME_LIGHT`/`THEME_DARK`). Não usar números soltos em `setSpacing`,
   `setContentsMargins` ou `font-size`. Não pôr `min-height` em seletores genéricos do QSS: ele passa por cima do
   `setMinimumHeight` dos widgets (quebrou os cartões da tela inicial).
+* Sugestão automática: `vespera.core.sugestao` (sem Qt) analisa o arquivo e monta o `Projeto`; a janela só mostra
+  o cartão (`gui/sugestao_dialog.py`). Arraste, "Importar planilha" e arquivos da linha de comando passam por
+  `_sugerir_para_arquivos`. Um módulo novo (FRX etc.) deve ensinar `analisar_arquivos` a reconhecer seus arquivos.
 * Exportação de figura sempre por `exportar_figura` (PNG 300 DPI, TIFF 600 DPI LZW, PDF, SVG; bbox tight).
 * Toda chave nova de configuração entra em `DEFAULT_CONFIG` e é lida/escrita em `sidebar_controls.carregar_config`
   e `obter_config`.

@@ -7,6 +7,8 @@ Linha de comando do Vespera Sci.
     vespera render *.vespera --formato png --pasta figuras/
     vespera info projeto.vespera [--json]
     vespera versao
+    vespera sugerir medidas.xlsx                 o que o arquivo parece ser e que gráficos fazem sentido
+    vespera sugerir medidas.xlsx --acao barras -o figura.pdf [--projeto barras.vespera]
 
 Difração de raios X (DRX):
     vespera drx converter *.RAW --pasta maud/      só 2θ e intensidade, pronto para o MAUD
@@ -24,7 +26,7 @@ import json
 import os
 import sys
 
-COMANDOS = ("render", "info", "versao", "drx")
+COMANDOS = ("render", "info", "versao", "drx", "sugerir")
 
 
 def _expandir(padroes: list) -> list:
@@ -84,7 +86,46 @@ def _criar_parser() -> argparse.ArgumentParser:
                          help="comprimento de onda em Å (padrão: 1.5406, Cu Kα1)")
     p_fases.add_argument("--faixa", nargs=2, type=float, default=[10.0, 90.0], metavar=("MIN", "MAX"))
     p_fases.add_argument("--json", action="store_true")
+
+    p_sug = sub.add_parser("sugerir", help="diz o que um arquivo parece ser e monta o gráfico sugerido")
+    p_sug.add_argument("arquivos", nargs="+", help="planilha (.xlsx, .csv, .txt), difratograma ou CIF")
+    p_sug.add_argument("--acao", help="monta esta ação (ex.: barras, linhas, dispersao, boxplot); padrão: só listar")
+    p_sug.add_argument("-o", "--saida", help="figura de saída (.pdf, .png, .tif, .svg) ao usar --acao")
+    p_sug.add_argument("--projeto", help="também grava o projeto (.vespera) ao usar --acao")
+    p_sug.add_argument("--json", action="store_true")
     return parser
+
+
+def _cmd_sugerir(args) -> int:
+    from vespera.core.sugestao import analisar_arquivos, montar_projeto
+
+    analise = analisar_arquivos(_expandir(args.arquivos))
+    if not args.acao:
+        if args.json:
+            print(json.dumps({"tipo": analise.tipo, "descricao": analise.descricao, "erro": analise.erro,
+                              "acoes": [{"id": a.id, "titulo": a.titulo, "detalhe": a.detalhe} for a in analise.acoes]},
+                             ensure_ascii=False, indent=2))
+        else:
+            print(analise.descricao)
+            for i, a in enumerate(analise.acoes):
+                print(f"  {a.id:<12} {a.titulo}{'  (recomendado)' if i == 0 else ''}")
+            if analise.erro:
+                print(f"Aviso: {analise.erro}", file=sys.stderr)
+        return 0 if analise.acoes else 1
+    if args.acao.startswith("drx"):
+        print("Para difratogramas use `vespera drx grafico` ou `vespera drx converter`.", file=sys.stderr)
+        return 2
+    try:
+        proj = montar_projeto(analise, args.acao)
+    except (ValueError, KeyError, IndexError) as e:
+        print(f"Erro: {e}", file=sys.stderr)
+        return 1
+    if args.projeto:
+        print(f"Projeto: {proj.salvar(args.projeto)}")
+    saida = args.saida or (None if args.projeto else f"{analise.nome}_{args.acao}.pdf")
+    if saida:
+        print(f"Figura: {proj.exportar(saida)}")
+    return 0
 
 
 def _cmd_render(args) -> int:
@@ -258,7 +299,9 @@ def main(argv: list = None) -> int:
     if args.comando is None:
         _criar_parser().print_help()
         return 0
-    return {"render": _cmd_render, "info": _cmd_info, "versao": _cmd_versao, "drx": _cmd_drx}[args.comando](args)
+    comandos = {"render": _cmd_render, "info": _cmd_info, "versao": _cmd_versao, "drx": _cmd_drx,
+                "sugerir": _cmd_sugerir}
+    return comandos[args.comando](args)
 
 
 if __name__ == "__main__":

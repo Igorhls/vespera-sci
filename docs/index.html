@@ -69,6 +69,10 @@
         <p>Quartis, mediana, média, whiskers e outliers por grupo, para comparar a distribuição entre ambientes ou tratamentos.</p>
       </article>
       <article class="cartao cartao-largo">
+        <h3>Arraste o arquivo, o Vespera sugere <small>novo · versão de testes</small></h3>
+        <p>Solte uma planilha (.xlsx, .csv, .txt), um difratograma ou um .cif na janela. O Vespera diz o que o arquivo parece ser e oferece os gráficos que fazem sentido: média com desvio vira barras com barra de erro, duas colunas viram dispersão com regressão, várias medidas viram boxplot. Os nomes das colunas já entram nos eixos e na legenda.</p>
+      </article>
+      <article class="cartao cartao-largo">
         <h3>Difração de raios X (DRX) <small>novo · versão de testes</small></h3>
         <p>Arraste o arquivo do difratômetro (Shimadzu .RAW/.txt, .xrdml, .xy, .csv) e o .cif da fase: sai o difratograma pronto para o artigo, com as amostras empilhadas e os picos marcados com os índices (hkl). Também grava o arquivo limpo que o MAUD abre direto.</p>
       </article>
@@ -88,7 +92,7 @@
         <h3>Dados</h3>
         <ul>
           <li>Colar direto do Excel, preservando os decimais</li>
-          <li>Importar .xlsx e .csv</li>
+          <li>Importar .xlsx, .csv e .txt (vírgula ou ponto decimal), com o gráfico sugerido pelo conteúdo</li>
           <li>Estatística descritiva e calculadora rápida integradas</li>
           <li>Desfazer e refazer na tabela</li>
         </ul>
@@ -237,7 +241,7 @@ python main.py</code></pre>
         <ul class="fase-itens">
           <li><strong>Difração de raios X (DRX).</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>Abrir difratogramas (Shimadzu, PANalytical, texto), marcar as fases a partir de arquivos CIF e preparar o arquivo para o MAUD. Depois, montar sozinho o gráfico de Rietveld e a tabela de resultados a partir da saída do MAUD.</li>
           <li><strong>Ferramenta de tabelas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Montar tabelas formatadas e exportar para Excel, imagem ou no formato de artigo, a partir dos mesmos dados do gráfico.</li>
-          <li><strong>Arraste o arquivo e receba uma sugestão.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>O Vespera reconhece o tipo de dado e sugere o gráfico ou a análise certa.</li>
+          <li><strong>Arraste o arquivo e receba uma sugestão.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>O Vespera reconhece o tipo de dado e sugere o gráfico ou a análise certa. Já funciona com planilhas, difratogramas e CIF; cada módulo novo ensina mais um tipo de arquivo.</li>
           <li><strong>Fluorescência de raios X (FRX).</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Composição química em óxidos, com tabela e gráficos de composição por amostra.</li>
           <li><strong>Outras técnicas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>FTIR e Raman, UV-Vis, análise térmica (TGA/DSC), adsorção de gases (BET) e granulometria.</li>
         </ul>

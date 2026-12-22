@@ -62,11 +62,12 @@ A DRX mostra quais fases cristalinas existem num material e em que quantidade. O
 - **Por que importa:** todo artigo e toda dissertação têm tabelas, e montá-las é tão trabalhoso quanto as figuras. Com isso, gráfico e tabela saem dos mesmos dados, sem digitar de novo.
 - **Depende de:** etapa 1.1. É usada pelos resultados do DRX (2.1 B), pelo FRX (2.4) e pelas outras técnicas (2.5).
 
-### 2.3 Arraste o arquivo e o Vespera sugere o que fazer — **Planejado**
+### 2.3 Arraste o arquivo e o Vespera sugere o que fazer — **Em andamento**
 
 - **O que é:** a pessoa arrasta qualquer arquivo para a janela (planilha, difratograma, espectro, projeto). O Vespera reconhece o tipo de dado e sugere o próximo passo: "Isto parece um difratograma de raios X. Quer marcar as fases ou preparar o arquivo para o MAUD?", ou "Duas colunas numéricas: quer um gráfico de dispersão com regressão?".
 - **Por que importa:** é o que torna o programa intuitivo para quem não sabe por onde começar, e é o que liga tudo: cada módulo novo ensina o Vespera a reconhecer mais um tipo de arquivo.
 - **Depende de:** leitores de arquivo dos módulos (2.1, depois 2.4 e 2.5) e da ferramenta de tabelas (2.2). Começa com planilhas e DRX e cresce a cada módulo.
+- **Já pronto (canal Dev, 1.2.0-dev.4):** planilhas (.xlsx, .csv, .txt), difratogramas e CIF. Ao soltar o arquivo, um cartão mostra o que ele parece ser e as ações possíveis, com a recomendada em destaque.
 
 ### 2.4 Módulo de FRX (fluorescência de raios X) — **Planejado**
 
@@ -163,7 +164,7 @@ Sugestões para depois do DRX e do FRX, escolhidas por serem muito usadas em mat
 | 2.1 | DRX: leitura, fases (CIF) e arquivo para o MAUD | Em andamento | 1.1 |
 | 2.1 | DRX: gráfico de Rietveld e tabela a partir do MAUD | Planejado | 2.1 A, 2.2 |
 | 2.2 | Ferramenta de tabelas | Planejado | 1.1 |
-| 2.3 | Arraste o arquivo e receba sugestões | Planejado | 2.1, 2.2 |
+| 2.3 | Arraste o arquivo e receba sugestões | Em andamento | 2.1, 2.2 |
 | 2.4 | FRX | Planejado | 2.2, 2.3 |
 | 2.5 | FTIR/Raman, UV-Vis, TGA/DSC, BET, granulometria | Planejado | 2.2, 2.3 |
 | 3.1 | Instalador para Windows | Planejado | — |
