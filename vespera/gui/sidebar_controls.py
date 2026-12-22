@@ -42,6 +42,7 @@ from vespera.config.themes import (
     POSICOES_LEGENDA,
 )
 from vespera.core.renderizacao import cores_barras, cores_dispersao, cores_linhas, hachuras_barras, loc_legenda
+from vespera.gui.design import Esp, Fonte, Raio
 from vespera.gui.icons import get_icon
 
 
@@ -80,13 +81,13 @@ class ColorButton(QPushButton):
         texto = f"{self._label_prefix}" if self._label_prefix else self._hex_color
         self.setText(f"  {texto}")
         self.setToolTip(f"{texto}: {self._hex_color} (Clique para alterar)")
-        self.setStyleSheet("""
-            QPushButton {
+        self.setStyleSheet(f"""
+            QPushButton {{
                 text-align: left;
-                padding-left: 8px;
+                padding-left: {Esp.S}px;
                 font-weight: 600;
-                border-radius: 6px;
-            }
+                border-radius: {Raio.CONTROLE}px;
+            }}
         """)
 
     def _pick_color(self):
@@ -121,8 +122,8 @@ class SidebarControlsWidget(QScrollArea):
 
     def _build_ui(self):
         main_layout = QVBoxLayout(self.container)
-        main_layout.setContentsMargins(8, 8, 8, 8)
-        main_layout.setSpacing(8)
+        main_layout.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        main_layout.setSpacing(Esp.S)
 
         # -------------------------------------------------------------------
         # 1. Card Superior: Modelos Rápidos e Importação (Layout Vertical sem cortes)
@@ -130,8 +131,8 @@ class SidebarControlsWidget(QScrollArea):
         top_card = QFrame()
         top_card.setObjectName("secaoPainel")
         tc_layout = QVBoxLayout(top_card)
-        tc_layout.setContentsMargins(10, 10, 10, 10)
-        tc_layout.setSpacing(8)
+        tc_layout.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+        tc_layout.setSpacing(Esp.S)
 
         header_top = QHBoxLayout()
         header_top.setContentsMargins(0, 0, 0, 0)
@@ -140,9 +141,9 @@ class SidebarControlsWidget(QScrollArea):
         caixa_titulo.setSpacing(0)
         lbl_selecionado = QLabel("SELECIONADO")
         lbl_selecionado.setObjectName("textoSuave")
-        lbl_selecionado.setStyleSheet("font-size: 10.5px; letter-spacing: 1px;")
+        lbl_selecionado.setStyleSheet(f"font-size: {Fonte.ROTULO}px; letter-spacing: 1px;")
         self.lbl_contexto = QLabel("<b>Figura</b>")
-        self.lbl_contexto.setStyleSheet("font-size: 15px;")
+        self.lbl_contexto.setStyleSheet(f"font-size: {Fonte.SUBTITULO}px;")
         caixa_titulo.addWidget(lbl_selecionado)
         caixa_titulo.addWidget(self.lbl_contexto)
         header_top.addLayout(caixa_titulo)
@@ -178,7 +179,7 @@ class SidebarControlsWidget(QScrollArea):
         tc_layout.addWidget(self.cmb_presets)
 
         vl_imp = QVBoxLayout()
-        vl_imp.setSpacing(6)
+        vl_imp.setSpacing(Esp.S)
 
         btn_imp_xlsx = QPushButton("Importar Planilha (.xlsx / .csv)")
         btn_imp_xlsx.setIcon(get_icon("file-spreadsheet", size=16))
@@ -215,15 +216,15 @@ class SidebarControlsWidget(QScrollArea):
         # ABA 1: Tipografia & Traço
         tab_estilo = QWidget()
         l_estilo = QVBoxLayout(tab_estilo)
-        l_estilo.setContentsMargins(6, 8, 6, 8)
-        l_estilo.setSpacing(10)
+        l_estilo.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        l_estilo.setSpacing(Esp.M)
 
         grp_font = QGroupBox("Tipografia Acadêmica (ABNT / OriginLab)")
         form_font = QFormLayout(grp_font)
         form_font.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_font.setLabelAlignment(Qt.AlignLeft)
-        form_font.setHorizontalSpacing(8)
-        form_font.setVerticalSpacing(8)
+        form_font.setHorizontalSpacing(Esp.S)
+        form_font.setVerticalSpacing(Esp.S)
 
         self.cmb_fonte = QComboBox()
         self.cmb_fonte.addItems(FONTES_DISPONIVEIS)
@@ -242,7 +243,7 @@ class SidebarControlsWidget(QScrollArea):
         # Opções Linhas
         self.grp_opcoes_linhas = QGroupBox("Traços e Marcadores (Linhas)")
         ol_layout = QVBoxLayout(self.grp_opcoes_linhas)
-        ol_layout.setSpacing(8)
+        ol_layout.setSpacing(Esp.S)
 
         lbl_modo = QLabel("<b>Apresentação das Linhas:</b>")
         ol_layout.addWidget(lbl_modo)
@@ -255,8 +256,8 @@ class SidebarControlsWidget(QScrollArea):
         form_traco = QFormLayout()
         form_traco.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_traco.setLabelAlignment(Qt.AlignLeft)
-        form_traco.setHorizontalSpacing(8)
-        form_traco.setVerticalSpacing(6)
+        form_traco.setHorizontalSpacing(Esp.S)
+        form_traco.setVerticalSpacing(Esp.S)
 
         self.spn_esp_linha = QDoubleSpinBox()
         self.spn_esp_linha.setRange(0.5, 5.0)
@@ -287,17 +288,17 @@ class SidebarControlsWidget(QScrollArea):
 
         # Painel Retrátil para Customização Avançada por Série
         self.frame_custom_linhas = QFrame()
-        self.frame_custom_linhas.setStyleSheet("QFrame { background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.08); border-radius: 6px; padding: 4px; }")
+        self.frame_custom_linhas.setStyleSheet(f"QFrame {{ background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.08); border-radius: {Raio.CONTROLE}px; padding: {Esp.XS}px; }}")
         fl_custom = QVBoxLayout(self.frame_custom_linhas)
-        fl_custom.setContentsMargins(6, 6, 6, 6)
-        fl_custom.setSpacing(6)
+        fl_custom.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        fl_custom.setSpacing(Esp.S)
 
         lbl_custom_tit = QLabel("<b>Ajuste Individual por Série:</b>")
         fl_custom.addWidget(lbl_custom_tit)
 
         grid_series = QGridLayout()
-        grid_series.setHorizontalSpacing(6)
-        grid_series.setVerticalSpacing(4)
+        grid_series.setHorizontalSpacing(Esp.S)
+        grid_series.setVerticalSpacing(Esp.XS)
         grid_series.addWidget(QLabel("<b>Série</b>"), 0, 0)
         grid_series.addWidget(QLabel("<b>Traçado</b>"), 0, 1)
         grid_series.addWidget(QLabel("<b>Marcador</b>"), 0, 2)
@@ -343,7 +344,7 @@ class SidebarControlsWidget(QScrollArea):
         # Opções Barras
         self.grp_opcoes_barras = QGroupBox("Opções de Barras e Rótulos")
         ob_layout = QVBoxLayout(self.grp_opcoes_barras)
-        ob_layout.setSpacing(6)
+        ob_layout.setSpacing(Esp.S)
 
         self.chk_exibir_valores_barras = QCheckBox("Exibir valores sobre as barras")
         self.chk_exibir_valores_barras.setChecked(True)
@@ -356,8 +357,8 @@ class SidebarControlsWidget(QScrollArea):
         form_barras = QFormLayout()
         form_barras.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_barras.setLabelAlignment(Qt.AlignLeft)
-        form_barras.setHorizontalSpacing(8)
-        form_barras.setVerticalSpacing(6)
+        form_barras.setHorizontalSpacing(Esp.S)
+        form_barras.setVerticalSpacing(Esp.S)
 
         self.cmb_fmt_decimais = QComboBox()
         self.cmb_fmt_decimais.addItems([
@@ -412,7 +413,7 @@ class SidebarControlsWidget(QScrollArea):
         # Opções Dispersão e Regressão
         self.grp_opcoes_dispersao = QGroupBox("Opções de Dispersão e Regressão")
         od_layout = QVBoxLayout(self.grp_opcoes_dispersao)
-        od_layout.setSpacing(6)
+        od_layout.setSpacing(Esp.S)
 
         self.chk_exibir_reta = QCheckBox("Exibir Linha de Regressão (Tendência)")
         self.chk_exibir_reta.setChecked(True)
@@ -438,8 +439,8 @@ class SidebarControlsWidget(QScrollArea):
         form_disp = QFormLayout()
         form_disp.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_disp.setLabelAlignment(Qt.AlignLeft)
-        form_disp.setHorizontalSpacing(8)
-        form_disp.setVerticalSpacing(6)
+        form_disp.setHorizontalSpacing(Esp.S)
+        form_disp.setVerticalSpacing(Esp.S)
 
         self.cmb_estilo_reta = QComboBox()
         for nome_t, cod_t in MAPA_TRACOS.items():
@@ -487,7 +488,7 @@ class SidebarControlsWidget(QScrollArea):
         # Opções Boxplot e Distribuição
         self.grp_opcoes_boxplot = QGroupBox("Opções de Boxplot e Distribuição")
         ob_layout = QVBoxLayout(self.grp_opcoes_boxplot)
-        ob_layout.setSpacing(6)
+        ob_layout.setSpacing(Esp.S)
 
         self.chk_mostrar_medias = QCheckBox("Exibir Marcador de Média (Losango)")
         self.chk_mostrar_medias.setChecked(True)
@@ -507,8 +508,8 @@ class SidebarControlsWidget(QScrollArea):
         form_box = QFormLayout()
         form_box.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_box.setLabelAlignment(Qt.AlignLeft)
-        form_box.setHorizontalSpacing(8)
-        form_box.setVerticalSpacing(6)
+        form_box.setHorizontalSpacing(Esp.S)
+        form_box.setVerticalSpacing(Esp.S)
 
         self.spn_largura_box = QDoubleSpinBox()
         self.spn_largura_box.setRange(0.1, 0.9)
@@ -528,15 +529,15 @@ class SidebarControlsWidget(QScrollArea):
         # ABA 2: Eixos & Quadro
         tab_eixos = QWidget()
         l_eixos = QVBoxLayout(tab_eixos)
-        l_eixos.setContentsMargins(6, 8, 6, 8)
-        l_eixos.setSpacing(10)
+        l_eixos.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        l_eixos.setSpacing(Esp.M)
 
         grp_titulos = QGroupBox("Títulos e Rótulos dos Eixos")
         form_titulos = QFormLayout(grp_titulos)
         form_titulos.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_titulos.setLabelAlignment(Qt.AlignLeft)
-        form_titulos.setHorizontalSpacing(8)
-        form_titulos.setVerticalSpacing(8)
+        form_titulos.setHorizontalSpacing(Esp.S)
+        form_titulos.setVerticalSpacing(Esp.S)
 
         self.txt_rotulo_y = QLineEdit()
         self.txt_rotulo_y.setPlaceholderText("Ex: Ta (°C) ou Temperatura do ar (°C)")
@@ -552,8 +553,8 @@ class SidebarControlsWidget(QScrollArea):
 
         grp_bordas = QGroupBox("Bordas do Quadro")
         grid_b = QGridLayout(grp_bordas)
-        grid_b.setHorizontalSpacing(8)
-        grid_b.setVerticalSpacing(6)
+        grid_b.setHorizontalSpacing(Esp.S)
+        grid_b.setVerticalSpacing(Esp.S)
         self.chk_b_top = QCheckBox("Superior")
         self.chk_b_bot = QCheckBox("Inferior")
         self.chk_b_left = QCheckBox("Esquerda")
@@ -566,11 +567,11 @@ class SidebarControlsWidget(QScrollArea):
 
         grp_ticks = QGroupBox("Traços de Escala (Ticks)")
         l_gticks = QVBoxLayout(grp_ticks)
-        l_gticks.setSpacing(6)
+        l_gticks.setSpacing(Esp.S)
 
         grid_t = QGridLayout()
-        grid_t.setHorizontalSpacing(8)
-        grid_t.setVerticalSpacing(6)
+        grid_t.setHorizontalSpacing(Esp.S)
+        grid_t.setVerticalSpacing(Esp.S)
         self.chk_t_top = QCheckBox("Topo")
         self.chk_t_bot = QCheckBox("Base")
         self.chk_t_left = QCheckBox("Esquerda")
@@ -589,8 +590,8 @@ class SidebarControlsWidget(QScrollArea):
         form_ticks = QFormLayout()
         form_ticks.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_ticks.setLabelAlignment(Qt.AlignLeft)
-        form_ticks.setHorizontalSpacing(8)
-        form_ticks.setVerticalSpacing(6)
+        form_ticks.setHorizontalSpacing(Esp.S)
+        form_ticks.setVerticalSpacing(Esp.S)
 
         self.cmb_dir_ticks = QComboBox()
         self.cmb_dir_ticks.addItems(["Para dentro (in)", "Para fora (out)"])
@@ -637,7 +638,7 @@ class SidebarControlsWidget(QScrollArea):
 
         grp_grade = QGroupBox("Linhas de Grade (Grid de Apoio)")
         l_grade = QVBoxLayout(grp_grade)
-        l_grade.setSpacing(6)
+        l_grade.setSpacing(Esp.S)
         self.chk_grade = QCheckBox("Exibir grade de apoio (Linhas — Eixos X e Y)")
         self.chk_grade.setChecked(True)
         self.chk_grade.toggled.connect(self._on_grade_toggled)
@@ -657,12 +658,12 @@ class SidebarControlsWidget(QScrollArea):
         # ABA 3: Legenda
         tab_legenda = QWidget()
         l_leg = QVBoxLayout(tab_legenda)
-        l_leg.setContentsMargins(6, 8, 6, 8)
-        l_leg.setSpacing(10)
+        l_leg.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        l_leg.setSpacing(Esp.M)
 
         grp_leg = QGroupBox("Configuração da Legenda")
         l_gleg = QVBoxLayout(grp_leg)
-        l_gleg.setSpacing(6)
+        l_gleg.setSpacing(Esp.S)
 
         self.chk_exibir_leg = QCheckBox("Exibir legenda no gráfico")
         self.chk_exibir_leg.setChecked(True)
@@ -675,8 +676,8 @@ class SidebarControlsWidget(QScrollArea):
         form_leg = QFormLayout()
         form_leg.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form_leg.setLabelAlignment(Qt.AlignLeft)
-        form_leg.setHorizontalSpacing(8)
-        form_leg.setVerticalSpacing(6)
+        form_leg.setHorizontalSpacing(Esp.S)
+        form_leg.setVerticalSpacing(Esp.S)
 
         self.cmb_orient_leg = QComboBox()
         self.cmb_orient_leg.addItems(["Vertical (Empilhados)", "Horizontal (Lado a lado)"])
@@ -711,13 +712,13 @@ class SidebarControlsWidget(QScrollArea):
         # ABA 4: Cores & Paletas
         tab_cores = QWidget()
         l_cores = QVBoxLayout(tab_cores)
-        l_cores.setContentsMargins(6, 8, 6, 8)
-        l_cores.setSpacing(10)
+        l_cores.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        l_cores.setSpacing(Esp.M)
 
         # Paleta Linhas
         self.grp_cores_linhas = QGroupBox("Paleta de Cores — Linhas")
         cl_layout = QVBoxLayout(self.grp_cores_linhas)
-        cl_layout.setSpacing(6)
+        cl_layout.setSpacing(Esp.S)
 
         self.cmb_paleta_linhas = QComboBox()
         self.cmb_paleta_linhas.addItems(list(PALETAS_LINHAS.keys()) + ["Personalizada (Definir manualmente)"])
@@ -726,8 +727,8 @@ class SidebarControlsWidget(QScrollArea):
 
         self.widget_cores_linhas_custom = QWidget()
         vl_cl_custom = QVBoxLayout(self.widget_cores_linhas_custom)
-        vl_cl_custom.setContentsMargins(0, 4, 0, 0)
-        vl_cl_custom.setSpacing(6)
+        vl_cl_custom.setContentsMargins(0, Esp.XS, 0, 0)
+        vl_cl_custom.setSpacing(Esp.S)
         self.btn_cor_manha = ColorButton("#222222", "Manhã")
         self.btn_cor_tarde = ColorButton("#e74c3c", "Tarde")
         self.btn_cor_noite = ColorButton("#2980b9", "Noite")
@@ -741,7 +742,7 @@ class SidebarControlsWidget(QScrollArea):
         # Paleta Barras
         self.grp_cores_barras = QGroupBox("Paleta de Cores — Barras")
         cb_layout = QVBoxLayout(self.grp_cores_barras)
-        cb_layout.setSpacing(6)
+        cb_layout.setSpacing(Esp.S)
 
         self.cmb_paleta_barras = QComboBox()
         self.cmb_paleta_barras.addItems(list(PALETAS_BARRAS.keys()) + ["Personalizada (Definir manualmente)"])
@@ -750,12 +751,12 @@ class SidebarControlsWidget(QScrollArea):
 
         self.widget_cores_barras_custom = QWidget()
         vl_cb_custom = QVBoxLayout(self.widget_cores_barras_custom)
-        vl_cb_custom.setContentsMargins(0, 4, 0, 0)
-        vl_cb_custom.setSpacing(6)
+        vl_cb_custom.setContentsMargins(0, Esp.XS, 0, 0)
+        vl_cb_custom.setSpacing(Esp.S)
 
         grid_cb = QGridLayout()
-        grid_cb.setHorizontalSpacing(8)
-        grid_cb.setVerticalSpacing(6)
+        grid_cb.setHorizontalSpacing(Esp.S)
+        grid_cb.setVerticalSpacing(Esp.S)
 
         self.btn_cor_bosque = ColorButton("#2ca02c", "Bosque")
         self.btn_cor_db = ColorButton("#b0b7bd", "Desvio Bosque")
@@ -794,7 +795,7 @@ class SidebarControlsWidget(QScrollArea):
         # Paleta Dispersão e Regressão
         self.grp_cores_dispersao = QGroupBox("Paleta de Cores — Dispersão")
         cd_layout = QVBoxLayout(self.grp_cores_dispersao)
-        cd_layout.setSpacing(6)
+        cd_layout.setSpacing(Esp.S)
 
         self.cmb_paleta_dispersao = QComboBox()
         self.cmb_paleta_dispersao.addItems(list(PALETAS_DISPERSAO.keys()) + ["Personalizada (Definir manualmente)"])
@@ -803,8 +804,8 @@ class SidebarControlsWidget(QScrollArea):
 
         self.widget_cores_dispersao_custom = QWidget()
         vl_cd_custom = QVBoxLayout(self.widget_cores_dispersao_custom)
-        vl_cd_custom.setContentsMargins(0, 4, 0, 0)
-        vl_cd_custom.setSpacing(6)
+        vl_cd_custom.setContentsMargins(0, Esp.XS, 0, 0)
+        vl_cd_custom.setSpacing(Esp.S)
 
         self.btn_cor_pontos = ColorButton("#5b9bd5", "Cor dos Pontos")
         self.btn_cor_borda_pontos = ColorButton("#41719c", "Borda dos Pontos")

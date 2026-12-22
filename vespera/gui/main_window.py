@@ -46,6 +46,7 @@ from vespera.core.paths import diretorio_recursos
 from vespera.core.project_manager import ProjectManager
 from vespera.core.updater import ler_versao_local
 from vespera.gui.data_table_widget import DataTableWidget
+from vespera.gui.design import Esp
 from vespera.gui.drx_painel import DrxPainel
 from vespera.gui.icons import get_icon
 from vespera.gui.plot_canvas_widget import PlotCanvasWidget
@@ -430,8 +431,8 @@ class VesperaMainWindow(QMainWindow):
         header_frame = QFrame()
         header_frame.setObjectName("headerBar")
         header_layout = QHBoxLayout(header_frame)
-        header_layout.setContentsMargins(14, 8, 14, 8)
-        header_layout.setSpacing(8)
+        header_layout.setContentsMargins(Esp.L, Esp.S, Esp.L, Esp.S)
+        header_layout.setSpacing(Esp.S)
 
         icon_path = os.path.join(diretorio_recursos(), "assets", "app_icon.png")
         if os.path.exists(icon_path):
@@ -489,8 +490,8 @@ class VesperaMainWindow(QMainWindow):
         trilho = QFrame()
         trilho.setObjectName("segmentTrack")
         trilho_layout = QHBoxLayout(trilho)
-        trilho_layout.setContentsMargins(3, 3, 3, 3)
-        trilho_layout.setSpacing(2)
+        trilho_layout.setContentsMargins(Esp.XXS, Esp.XXS, Esp.XXS, Esp.XXS)  # canto 8 - folga 2 = canto 6 das opções
+        trilho_layout.setSpacing(Esp.XXS)
 
         def _botao_modo(texto, icone, dica, modo):
             btn = QPushButton(texto)
@@ -568,7 +569,7 @@ class VesperaMainWindow(QMainWindow):
         self.painel_esquerdo.addWidget(self.drx_painel)
         self.painel_esquerdo.setObjectName("painelEsquerdo")
         self.painel_esquerdo.setAttribute(Qt.WA_StyledBackground, True)
-        self.painel_esquerdo.setMinimumWidth(300)
+        self.painel_esquerdo.setMinimumWidth(380)  # abaixo disso os campos de número ficam ilegíveis
         self.sidebar.setObjectName("painelDireito")
 
         self.splitter = QSplitter(Qt.Horizontal)

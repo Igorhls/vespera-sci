@@ -3,12 +3,13 @@ Design System e Folhas de Estilos QSS para o Vespera Sci Desktop.
 
 Visual da nova interface: fundo cinza-claro neutro, cartões brancos, um único azul de destaque
 e a fonte do próprio sistema (SF no macOS, Segoe UI no Windows, a padrão no Linux), que fica
-nativa e não acrescenta peso ao pacote. A fonte é definida em main.py; aqui só tamanhos.
+nativa e não acrescenta peso ao pacote. A fonte é definida em app.py; tamanhos, espaços e cantos vêm de design.py.
 """
 
 import os
 
 from vespera.core.paths import diretorio_recursos
+from vespera.gui.design import Esp, Fonte, Raio, Tam
 
 # Azul de destaque usado também nos ícones (ui/icons.py) e nos botões de cor padrão
 ACCENT = "#1d4ed8"
@@ -116,7 +117,7 @@ def build_qss(theme: dict) -> str:
     check_svg = os.path.join(diretorio_recursos(), "assets", "icons", "check-white.svg").replace("\\", "/")
     return f"""
     * {{
-        font-size: 13px;
+        font-size: {Fonte.CORPO}px;
         color: {theme['text_primary']};
     }}
 
@@ -129,20 +130,20 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['text_primary']};
         color: {theme['bg_card']};
         border: none;
-        border-radius: 6px;
-        padding: 5px 8px;
+        border-radius: {Raio.PEQUENO}px;
+        padding: {Esp.XS}px {Esp.S}px;
     }}
 
     QMenuBar {{
         background-color: {theme['bg_card']};
         color: {theme['text_primary']};
         border-bottom: 1px solid {theme['border_subtle']};
-        padding: 2px 6px;
+        padding: {Esp.XXS}px {Esp.S}px;
     }}
     QMenuBar::item {{
         background: transparent;
-        padding: 5px 10px;
-        border-radius: 6px;
+        padding: {Esp.XS}px {Esp.M}px;
+        border-radius: {Raio.CONTROLE}px;
     }}
     QMenuBar::item:selected {{
         background-color: {theme['bg_hover']};
@@ -151,12 +152,12 @@ def build_qss(theme: dict) -> str:
     QMenu {{
         background-color: {theme['bg_card']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 10px;
-        padding: 6px;
+        border-radius: {Raio.CARTAO}px;
+        padding: {Esp.XS}px;
     }}
     QMenu::item {{
-        padding: 7px 24px 7px 12px;
-        border-radius: 6px;
+        padding: {Esp.S}px {Esp.XL}px {Esp.S}px {Esp.M}px;
+        border-radius: {Raio.CONTROLE}px;
     }}
     QMenu::item:selected {{
         background-color: {theme['accent_soft']};
@@ -168,14 +169,14 @@ def build_qss(theme: dict) -> str:
     QMenu::separator {{
         height: 1px;
         background: {theme['border_subtle']};
-        margin: 6px 8px;
+        margin: {Esp.XS}px {Esp.S}px;
     }}
 
     /* Painéis e cartões: brancos, borda fina, cantos suaves */
     QFrame#cardPanel, QFrame#projBar {{
         background-color: {theme['bg_card']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 10px;
+        border-radius: {Raio.CARTAO}px;
     }}
     /* Barra superior: faixa branca de ponta a ponta */
     QFrame#headerBar {{
@@ -186,14 +187,14 @@ def build_qss(theme: dict) -> str:
     }}
     QLabel#textoSuave {{
         color: {theme['text_muted']};
-        font-size: 12px;
+        font-size: {Fonte.LEGENDA}px;
     }}
     QLineEdit#campoProjeto {{
         background: transparent;
         border: 1px solid transparent;
-        font-size: 13.5px;
+        font-size: {Fonte.CORPO}px;
         color: {theme['text_secondary']};
-        padding: 5px 6px;
+        padding: {Esp.XS}px {Esp.S}px;
     }}
     QLineEdit#campoProjeto:hover {{
         border-color: {theme['border_subtle']};
@@ -208,16 +209,16 @@ def build_qss(theme: dict) -> str:
     QPushButton#btnMarca {{
         background: transparent;
         border: none;
-        font-size: 15px;
+        font-size: {Fonte.SUBTITULO}px;
         font-weight: 700;
-        padding: 4px 2px;
+        padding: {Esp.XS}px {Esp.XXS}px;
         color: {theme['text_primary']};
     }}
     QPushButton#btnMarca:hover {{
         color: {theme['accent']};
     }}
     QLabel#textoPagina {{
-        font-size: 13.5px;
+        font-size: {Fonte.CORPO}px;
         color: {theme['text_secondary']};
     }}
 
@@ -226,11 +227,11 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_window']};
     }}
     QLabel#tituloInicial {{
-        font-size: 28px;
+        font-size: {Fonte.TITULO}px;
         font-weight: 700;
     }}
     QLabel#rotuloSecao {{
-        font-size: 11.5px;
+        font-size: {Fonte.ROTULO}px;
         font-weight: 600;
         letter-spacing: 1px;
         color: {theme['text_muted']};
@@ -238,7 +239,7 @@ def build_qss(theme: dict) -> str:
     QPushButton#cartaoTipo {{
         background-color: {theme['bg_card']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 12px;
+        border-radius: {Raio.DESTAQUE}px;
         text-align: left;
         padding: 0px;
     }}
@@ -248,16 +249,16 @@ def build_qss(theme: dict) -> str:
     }}
     QLabel#seloTipo {{
         background-color: {theme['accent_soft']};
-        border-radius: 10px;
+        border-radius: {Raio.CARTAO}px;
     }}
     QLabel#tituloCartao {{
-        font-size: 15px;
+        font-size: {Fonte.SUBTITULO}px;
         font-weight: 600;
     }}
     QFrame#listaRecentes {{
         background-color: {theme['bg_card']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 12px;
+        border-radius: {Raio.DESTAQUE}px;
     }}
     QPushButton#itemRecente {{
         background: transparent;
@@ -271,13 +272,13 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_hover']};
     }}
     QLabel#tituloRecente {{
-        font-size: 14px;
-        font-weight: 500;
+        font-size: {Fonte.CORPO}px;
+        font-weight: 600;
     }}
     QFrame#avisoAtualizacao {{
         background-color: {theme['accent_soft']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 10px;
+        border-radius: {Raio.CARTAO}px;
     }}
     QLabel#textoAviso {{
         color: {theme['text_primary']};
@@ -287,7 +288,7 @@ def build_qss(theme: dict) -> str:
         border: none;
         color: {theme['accent']};
         font-weight: 600;
-        padding: 4px 8px;
+        padding: {Esp.XS}px {Esp.S}px;
     }}
     QPushButton#btnLink:hover {{
         text-decoration: underline;
@@ -321,20 +322,20 @@ def build_qss(theme: dict) -> str:
     /* Grupos: título simples, sem moldura colorida */
     QGroupBox {{
         font-weight: 600;
-        font-size: 12px;
+        font-size: {Fonte.LEGENDA}px;
         color: {theme['text_primary']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 10px;
+        border-radius: {Raio.CARTAO}px;
         margin-top: 22px;
-        padding: 12px 10px 10px 10px;
+        padding: {Esp.M}px;
         background-color: {theme['bg_card']};
     }}
     QGroupBox::title {{
         subcontrol-origin: margin;
         subcontrol-position: top left;
-        left: 4px;
-        top: 2px;
-        padding: 0 4px;
+        left: {Esp.XS}px;
+        top: {Esp.XXS}px;
+        padding: 0 {Esp.XS}px;
         color: {theme['text_secondary']};
         background: transparent;
     }}
@@ -342,7 +343,7 @@ def build_qss(theme: dict) -> str:
     /* Abas: texto com sublinhado na aba ativa */
     QTabWidget::pane {{
         border: 1px solid {theme['border_subtle']};
-        border-radius: 10px;
+        border-radius: {Raio.CARTAO}px;
         background-color: {theme['bg_card']};
         top: -1px;
     }}
@@ -354,9 +355,9 @@ def build_qss(theme: dict) -> str:
         background: transparent;
         color: {theme['tab_inactive_text']};
         font-weight: 600;
-        font-size: 12.5px;
-        padding: 9px 12px;
-        margin-right: 2px;
+        font-size: {Fonte.LEGENDA}px;
+        padding: {Esp.S}px {Esp.M}px;
+        margin-right: {Esp.XXS}px;
         border: none;
         border-bottom: 2px solid transparent;
     }}
@@ -368,13 +369,14 @@ def build_qss(theme: dict) -> str:
         color: {theme['text_primary']};
     }}
 
-    /* Botões */
+    /* Botões: sem min-height aqui, porque no QSS ele passa por cima do setMinimumHeight dos
+       cartões da tela inicial; a altura de 32 px vem do preenchimento */
     QPushButton {{
         background-color: {theme['bg_card']};
         color: {theme['text_primary']};
         border: 1px solid {theme['border']};
-        border-radius: 8px;
-        padding: 7px 14px;
+        border-radius: {Raio.CONTROLE}px;
+        padding: {Tam.PREENCHIMENTO_CONTROLE}px {Esp.M}px;
         font-weight: 500;
     }}
     QPushButton:hover {{
@@ -427,14 +429,14 @@ def build_qss(theme: dict) -> str:
     QFrame#segmentTrack {{
         background-color: {theme['bg_hover']};
         border: none;
-        border-radius: 9px;
+        border-radius: {Raio.TRILHO}px;
     }}
     QPushButton#btnSegment {{
         background-color: transparent;
         color: {theme['text_secondary']};
         border: 1px solid transparent;
-        border-radius: 7px;
-        padding: 5px 12px;
+        border-radius: {Raio.CONTROLE}px;
+        padding: {Esp.XS}px {Esp.M}px;
         font-weight: 500;
     }}
     QPushButton#btnSegment:hover {{
@@ -444,8 +446,8 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_card']};
         color: {theme['text_primary']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 7px;
-        padding: 5px 12px;
+        border-radius: {Raio.CONTROLE}px;
+        padding: {Esp.XS}px {Esp.M}px;
         font-weight: 600;
     }}
 
@@ -453,9 +455,9 @@ def build_qss(theme: dict) -> str:
     QPushButton#btnIcon {{
         background-color: transparent;
         border: 1px solid transparent;
-        padding: 6px;
-        min-width: 22px;
-        min-height: 20px;
+        padding: {Esp.XS}px;
+        min-width: {Tam.BOTAO_ICONE - 2 * Esp.XS - 2}px;
+        min-height: {Tam.BOTAO_ICONE - 2 * Esp.XS - 2}px;
     }}
     QPushButton#btnIcon:hover {{
         background-color: {theme['bg_hover']};
@@ -471,8 +473,8 @@ def build_qss(theme: dict) -> str:
     QPushButton#btnFerramenta {{
         background-color: transparent;
         border: 1px solid transparent;
-        border-radius: 6px;
-        padding: 5px;
+        border-radius: {Raio.CONTROLE}px;
+        padding: {Esp.XS}px;
     }}
     QPushButton#btnFerramenta:hover {{
         background-color: {theme['bg_hover']};
@@ -480,7 +482,7 @@ def build_qss(theme: dict) -> str:
     QPushButton#btnIconMenu {{
         background-color: transparent;
         border: 1px solid transparent;
-        padding: 6px 8px;
+        padding: {Esp.XS}px {Esp.S}px;
     }}
     QPushButton#btnIconMenu:hover {{
         background-color: {theme['bg_hover']};
@@ -496,7 +498,7 @@ def build_qss(theme: dict) -> str:
     QPushButton#btnMenu::menu-indicator {{
         subcontrol-origin: padding;
         subcontrol-position: center right;
-        right: 8px;
+        right: {Esp.S}px;
     }}
     QFrame#separadorBarra {{
         background-color: {theme['border_subtle']};
@@ -508,8 +510,8 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_input']};
         color: {theme['text_primary']};
         border: 1px solid {theme['border']};
-        border-radius: 8px;
-        padding: 6px 8px;
+        border-radius: {Raio.CONTROLE}px;
+        padding: {Tam.PREENCHIMENTO_CONTROLE}px {Esp.S}px;
         selection-background-color: {theme['accent']};
         selection-color: {theme['accent_text']};
     }}
@@ -528,14 +530,14 @@ def build_qss(theme: dict) -> str:
     QComboBox::drop-down {{
         subcontrol-origin: padding;
         subcontrol-position: top right;
-        width: 22px;
+        width: {Esp.XL}px;
         border: none;
     }}
     QComboBox QAbstractItemView {{
         background-color: {theme['bg_card']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 8px;
-        padding: 4px;
+        border-radius: {Raio.CARTAO}px;
+        padding: {Esp.XS}px;
         selection-background-color: {theme['accent_soft']};
         selection-color: {theme['accent']};
     }}
@@ -545,12 +547,12 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_card']};
         gridline-color: {theme['border_subtle']};
         border: 1px solid {theme['border_subtle']};
-        border-radius: 8px;
+        border-radius: {Raio.CARTAO}px;
         selection-background-color: {theme['table_selection']};
         selection-color: {theme['table_selection_text']};
     }}
     QTableWidget::item {{
-        padding: 4px 6px;
+        padding: {Esp.XS}px {Esp.S}px;
     }}
     QTableWidget::item:alternate {{
         background-color: {theme['table_alt_row']};
@@ -562,8 +564,8 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_card_alt']};
         color: {theme['text_secondary']};
         font-weight: 600;
-        font-size: 12px;
-        padding: 6px 8px;
+        font-size: {Fonte.LEGENDA}px;
+        padding: {Esp.XS}px {Esp.S}px;
         border: none;
         border-right: 1px solid {theme['border_subtle']};
         border-bottom: 1px solid {theme['border_subtle']};
@@ -581,14 +583,14 @@ def build_qss(theme: dict) -> str:
            de preto ou branco, e "transparent" vira preto (#000) → ícones brancos no tema claro */
         background-color: {theme['bg_card']};
         border: none;
-        spacing: 4px;
-        padding: 4px;
+        spacing: {Esp.XS}px;
+        padding: {Esp.XS}px;
     }}
     QToolButton {{
         background-color: transparent;
         border: 1px solid transparent;
-        border-radius: 6px;
-        padding: 4px 6px;
+        border-radius: {Raio.CONTROLE}px;
+        padding: {Esp.XS}px {Esp.XS}px;
     }}
     QToolButton:hover {{
         background-color: {theme['bg_hover']};
@@ -600,13 +602,13 @@ def build_qss(theme: dict) -> str:
     /* Barras de rolagem discretas */
     QScrollBar:vertical {{
         background: transparent;
-        width: 8px;
+        width: {Tam.BARRA_ROLAGEM}px;
         margin: 0px;
     }}
     QScrollBar::handle:vertical {{
         background: {theme['border']};
-        border-radius: 4px;
-        min-height: 20px;
+        border-radius: {Raio.PEQUENO}px;
+        min-height: {Esp.XL}px;
     }}
     QScrollBar::handle:vertical:hover {{
         background: {theme['text_muted']};
@@ -616,13 +618,13 @@ def build_qss(theme: dict) -> str:
     }}
     QScrollBar:horizontal {{
         background: transparent;
-        height: 8px;
+        height: {Tam.BARRA_ROLAGEM}px;
         margin: 0px;
     }}
     QScrollBar::handle:horizontal {{
         background: {theme['border']};
-        border-radius: 4px;
-        min-width: 20px;
+        border-radius: {Raio.PEQUENO}px;
+        min-width: {Esp.XL}px;
     }}
     QScrollBar::handle:horizontal:hover {{
         background: {theme['text_muted']};
@@ -635,9 +637,9 @@ def build_qss(theme: dict) -> str:
     QProgressBar {{
         background-color: {theme['bg_hover']};
         border: none;
-        border-radius: 6px;
+        border-radius: {Raio.CONTROLE}px;
         text-align: center;
-        font-size: 11px;
+        font-size: {Fonte.ROTULO}px;
         font-weight: 600;
         color: {theme['text_primary']};
         min-height: 12px;
@@ -645,7 +647,7 @@ def build_qss(theme: dict) -> str:
     }}
     QProgressBar::chunk {{
         background-color: {theme['accent']};
-        border-radius: 6px;
+        border-radius: {Raio.CONTROLE}px;
     }}
 
     /* Divisores */
@@ -661,8 +663,8 @@ def build_qss(theme: dict) -> str:
         background-color: {theme['bg_card']};
         color: {theme['text_secondary']};
         border-top: 1px solid {theme['border_subtle']};
-        font-size: 12px;
-        padding: 3px 10px;
+        font-size: {Fonte.LEGENDA}px;
+        padding: {Esp.XXS}px {Esp.M}px;
     }}
     QStatusBar QLabel {{
         color: {theme['text_secondary']};
@@ -670,15 +672,15 @@ def build_qss(theme: dict) -> str:
 
     /* Caixas de seleção */
     QCheckBox, QRadioButton {{
-        spacing: 8px;
-        font-size: 13px;
+        spacing: {Esp.S}px;
+        font-size: {Fonte.CORPO}px;
         color: {theme['text_primary']};
     }}
     QCheckBox::indicator, QRadioButton::indicator {{
-        width: 16px;
-        height: 16px;
+        width: {Tam.ICONE}px;
+        height: {Tam.ICONE}px;
         border: 1.5px solid {theme['border']};
-        border-radius: 4px;
+        border-radius: {Raio.PEQUENO}px;
         background-color: {theme['bg_input']};
     }}
     QCheckBox::indicator:hover, QRadioButton::indicator:hover {{
@@ -690,7 +692,7 @@ def build_qss(theme: dict) -> str:
         image: url("{check_svg}");
     }}
     QRadioButton::indicator {{
-        border-radius: 9px;
+        border-radius: {Tam.ICONE // 2 + 1}px;
     }}
     QRadioButton::indicator:checked {{
         background-color: {theme['accent']};

@@ -43,6 +43,7 @@ from vespera.core.drx import (
     ler_difratograma,
 )
 from vespera.core.drx_grafico import CORES_FASES
+from vespera.gui.design import Esp, Tam
 from vespera.gui.icons import get_icon
 
 FILTRO_DIFRATOGRAMAS = (
@@ -78,7 +79,7 @@ class DrxPainel(QWidget):
     # ------------------------------------------------------------------ interface
     def _construir(self):
         externo = QVBoxLayout(self)
-        externo.setContentsMargins(6, 6, 6, 6)
+        externo.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
         rolagem = QScrollArea()
         rolagem.setWidgetResizable(True)
         rolagem.setFrameShape(QFrame.NoFrame)
@@ -86,8 +87,8 @@ class DrxPainel(QWidget):
         conteudo = QWidget()
         rolagem.setWidget(conteudo)
         raiz = QVBoxLayout(conteudo)
-        raiz.setContentsMargins(4, 4, 4, 4)
-        raiz.setSpacing(10)
+        raiz.setContentsMargins(Esp.XS, Esp.XS, Esp.XS, Esp.XS)
+        raiz.setSpacing(Esp.M)
 
         dica = QLabel("Arraste aqui os arquivos do difratômetro (.RAW, .txt, .xrdml, .xy, .csv) "
                       "e os arquivos .cif das fases.")
@@ -207,8 +208,8 @@ class DrxPainel(QWidget):
         card = QFrame()
         card.setObjectName("cardPanel")
         lay = QVBoxLayout(card)
-        lay.setContentsMargins(10, 8, 10, 10)
-        lay.setSpacing(6)
+        lay.setContentsMargins(Esp.M, Esp.S, Esp.M, Esp.M)
+        lay.setSpacing(Esp.S)
         rotulo = QLabel(titulo)
         rotulo.setStyleSheet("font-weight: 600;")
         lay.addWidget(rotulo)
@@ -220,7 +221,7 @@ class DrxPainel(QWidget):
         if dica:
             btn.setToolTip(dica)
         if not texto:
-            btn.setFixedWidth(34)
+            btn.setFixedWidth(Tam.BOTAO_ICONE)
         icon = get_icon(icone, size=14)
         if girar:
             from PySide6.QtGui import QTransform

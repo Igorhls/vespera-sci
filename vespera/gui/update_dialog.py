@@ -30,6 +30,7 @@ from vespera.core.updater import (
     executar_script_pendente,
     verificar_atualizacao_github,
 )
+from vespera.gui.design import Esp, Fonte
 from vespera.gui.icons import get_icon
 
 
@@ -99,24 +100,24 @@ class UpdateDialog(QDialog):
 
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(18, 16, 18, 16)
-        root.setSpacing(12)
+        root.setContentsMargins(Esp.L, Esp.L, Esp.L, Esp.L)
+        root.setSpacing(Esp.M)
 
         # 1. Cabeçalho com Ícone e Descrição
         header = QHBoxLayout()
-        header.setSpacing(12)
+        header.setSpacing(Esp.M)
 
         icon_lbl = QLabel()
         icon_lbl.setPixmap(get_icon("github", color="#2563eb", size=28).pixmap(28, 28))
         header.addWidget(icon_lbl)
 
         title_box = QVBoxLayout()
-        title_box.setSpacing(2)
+        title_box.setSpacing(Esp.XXS)
         lbl_tit = QLabel("<b>Atualização e Sincronização com o GitHub</b>")
-        lbl_tit.setStyleSheet("font-size: 15px;")
+        lbl_tit.setStyleSheet(f"font-size: {Fonte.SUBTITULO}px;")
         lbl_sub = QLabel("Gerenciamento de versões do Vespera Sci via repositório oficial Igorhls/vespera-sci.")
         lbl_sub.setWordWrap(True)
-        lbl_sub.setStyleSheet("font-size: 11.5px;")
+        lbl_sub.setObjectName("textoSuave")
         title_box.addWidget(lbl_tit)
         title_box.addWidget(lbl_sub)
         header.addLayout(title_box, stretch=1)
@@ -126,8 +127,8 @@ class UpdateDialog(QDialog):
         card_canal = QFrame()
         card_canal.setObjectName("cardPanel")
         canal_layout = QHBoxLayout(card_canal)
-        canal_layout.setContentsMargins(12, 10, 12, 10)
-        canal_layout.setSpacing(10)
+        canal_layout.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+        canal_layout.setSpacing(Esp.M)
 
         lbl_canal_rotulo = QLabel("<b>Canal de Atualização:</b>")
         canal_layout.addWidget(lbl_canal_rotulo)
@@ -148,20 +149,20 @@ class UpdateDialog(QDialog):
         self.card_status = QFrame()
         self.card_status.setObjectName("cardPanel")
         status_layout = QHBoxLayout(self.card_status)
-        status_layout.setContentsMargins(14, 12, 14, 12)
-        status_layout.setSpacing(12)
+        status_layout.setContentsMargins(Esp.L, Esp.M, Esp.L, Esp.M)
+        status_layout.setSpacing(Esp.M)
 
         self.lbl_status_icon = QLabel()
         self.lbl_status_icon.setPixmap(get_icon("info", color="#2563eb", size=24).pixmap(24, 24))
         status_layout.addWidget(self.lbl_status_icon, alignment=Qt.AlignTop)
 
         info_box = QVBoxLayout()
-        info_box.setSpacing(4)
+        info_box.setSpacing(Esp.XS)
         self.lbl_status_titulo = QLabel("<b>Consultando repositório oficial no GitHub...</b>")
-        self.lbl_status_titulo.setStyleSheet("font-size: 13.5px;")
+        self.lbl_status_titulo.setStyleSheet(f"font-size: {Fonte.CORPO}px;")
         self.lbl_status_desc = QLabel("Verificando se há novas versões disponíveis para o canal selecionado.")
         self.lbl_status_desc.setWordWrap(True)
-        self.lbl_status_desc.setStyleSheet("font-size: 12px;")
+        self.lbl_status_desc.setStyleSheet(f"font-size: {Fonte.LEGENDA}px;")
         info_box.addWidget(self.lbl_status_titulo)
         info_box.addWidget(self.lbl_status_desc)
         status_layout.addLayout(info_box, stretch=1)
@@ -172,16 +173,16 @@ class UpdateDialog(QDialog):
         card_detalhes = QFrame()
         card_detalhes.setObjectName("cardPanel")
         det_layout = QVBoxLayout(card_detalhes)
-        det_layout.setContentsMargins(12, 10, 12, 10)
-        det_layout.setSpacing(8)
+        det_layout.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+        det_layout.setSpacing(Esp.S)
 
         self.lbl_metadados = QLabel("Versão instalada: Carregando...")
         self.lbl_metadados.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.lbl_metadados.setStyleSheet("font-size: 12px;")
+        self.lbl_metadados.setStyleSheet(f"font-size: {Fonte.LEGENDA}px;")
         det_layout.addWidget(self.lbl_metadados)
 
         lbl_notas_tit = QLabel("<b>Notas da Versão e Registro de Alterações:</b>")
-        lbl_notas_tit.setStyleSheet("font-size: 12px;")
+        lbl_notas_tit.setStyleSheet(f"font-size: {Fonte.LEGENDA}px;")
         det_layout.addWidget(lbl_notas_tit)
 
         self.txt_notas = QTextBrowser()
@@ -199,13 +200,13 @@ class UpdateDialog(QDialog):
         root.addWidget(self.progress_bar)
 
         self.lbl_progresso_msg = QLabel("")
-        self.lbl_progresso_msg.setStyleSheet("font-size: 11.5px;")
+        self.lbl_progresso_msg.setObjectName("textoSuave")
         self.lbl_progresso_msg.setVisible(False)
         root.addWidget(self.lbl_progresso_msg)
 
         # 6. Rodapé de Ações Unificado
         footer_layout = QHBoxLayout()
-        footer_layout.setSpacing(8)
+        footer_layout.setSpacing(Esp.S)
 
         # Ações à Esquerda
         self.btn_verificar = QPushButton("Verificar Novamente")

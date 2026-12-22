@@ -43,7 +43,7 @@ vespera-sci/
     │   │                   #   (parser próprio, operações de simetria sem eval), Fase.reflexoes, MAUD
     │   ├── drx_grafico.py  # renderizar_difratograma (tipo "drx"; opções drx_* no DEFAULT_CONFIG)
     │   ├── plot_engine.py, sanitizer.py, excel_exporter.py, project_manager.py, paths.py, updater.py
-    └── gui/                # app.py (executar), main_window.py, drx_painel.py, sidebar_controls.py, plot_canvas_widget.py, ...
+    └── gui/                # app.py (executar), design.py (tokens), styles.py (temas/QSS), main_window.py, drx_painel.py, sidebar_controls.py, plot_canvas_widget.py, ...
 ```
 
 Regras:
@@ -52,6 +52,10 @@ Regras:
 * Modo DRX: o painel da esquerda é um QStackedWidget (`table_widget` ou `drx_painel`); `_painel_dados()` devolve o
   painel do modo atual. As fases ficam no projeto com o texto do CIF (`config["drx_fases"]`). Não incluir CIFs de
   bases comerciais (ICSD) no repositório: o exemplo de CeO2 é gerado em código (`fase_exemplo_ceo2`).
+* Interface: espaços, fontes, cantos e tamanhos vêm de `vespera/gui/design.py` (`Esp`, `Fonte`, `Raio`, `Tam`,
+  grade de 4 px); cores, de `styles.py` (`THEME_LIGHT`/`THEME_DARK`). Não usar números soltos em `setSpacing`,
+  `setContentsMargins` ou `font-size`. Não pôr `min-height` em seletores genéricos do QSS: ele passa por cima do
+  `setMinimumHeight` dos widgets (quebrou os cartões da tela inicial).
 * Exportação de figura sempre por `exportar_figura` (PNG 300 DPI, TIFF 600 DPI LZW, PDF, SVG; bbox tight).
 * Toda chave nova de configuração entra em `DEFAULT_CONFIG` e é lida/escrita em `sidebar_controls.carregar_config`
   e `obter_config`.

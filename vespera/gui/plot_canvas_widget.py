@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from vespera.core.renderizacao import ALTURA_FIGURA_POL, LARGURA_FIGURA_POL, exportar_figura
+from vespera.gui.design import Esp
 from vespera.gui.icons import get_icon
 from vespera.gui.styles import ACCENT, ICONE_NEUTRO
 
@@ -206,8 +207,8 @@ class PlotCanvasWidget(QWidget):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(6, 6, 6, 6)
-        layout.setSpacing(8)
+        layout.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        layout.setSpacing(Esp.S)
 
         # 1. Barra Superior Integrada: Séries no Gráfico + Dica de Interatividade
         self.frame_series = QFrame()
@@ -215,8 +216,8 @@ class PlotCanvasWidget(QWidget):
         series_layout = QHBoxLayout(self.frame_series)
         self.series_layout = series_layout
         self.dynamic_chk_series = {}
-        series_layout.setContentsMargins(12, 8, 12, 8)
-        series_layout.setSpacing(10)
+        series_layout.setContentsMargins(Esp.M, Esp.S, Esp.M, Esp.S)
+        series_layout.setSpacing(Esp.M)
 
         lbl_vis = self.lbl_series = QLabel("<b>Séries:</b>")
         series_layout.addWidget(lbl_vis)
@@ -274,8 +275,8 @@ class PlotCanvasWidget(QWidget):
         canvas_card = QFrame()
         canvas_card.setObjectName("areaFigura")
         cc_layout = QVBoxLayout(canvas_card)
-        cc_layout.setContentsMargins(10, 4, 10, 6)
-        cc_layout.setSpacing(6)
+        cc_layout.setContentsMargins(Esp.M, Esp.XS, Esp.M, Esp.S)
+        cc_layout.setSpacing(Esp.S)
 
         largura_mm = round(LARGURA_FIGURA_POL * 25.4)
         altura_mm = round(ALTURA_FIGURA_POL * 25.4)

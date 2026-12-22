@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0-dev.2",
+  "version": "1.2.0-dev.3",
   "status": "Dev",
-  "release_date": "2026-12-18",
+  "release_date": "2026-12-22",
   "repo": "Igorhls/vespera-sci",
   "branch": "main",
-  "notes": "Vespera Sci 1.2.0-dev.2 (Dev) — Difração de raios X (DRX). Novo modo DRX: arraste os arquivos do difratômetro (Shimadzu .RAW/.txt, PANalytical .xrdml, .xy, .csv) e os .cif das fases. Sai o difratograma pronto para publicar, com as amostras empilhadas, a fase marcada abaixo das curvas e os índices (hkl) sobre os picos. O botão \"Exportar para o MAUD\" grava cada amostra só com 2θ e intensidade (ponto decimal, sem cabeçalho), o formato que o MAUD abre direto. A planilha Excel traz as intensidades e a lista de reflexões de cada fase. Na linha de comando: `vespera drx converter *.RAW`, `vespera drx grafico a.RAW --cif fase.cif -o figura.pdf`, `vespera drx info` e `vespera drx fases`. As intensidades calculadas das fases são aproximadas (servem para identificar picos; o refinamento continua no MAUD)."
+  "notes": "Vespera Sci 1.2.0-dev.3 (Dev) — Interface mais alinhada. O painel da esquerda não fica mais escondido embaixo da área do gráfico: os campos e a tabela cabem em qualquer largura do painel (mínimo de 380 px). Espaçamentos, fontes e cantos agora seguem uma escala única (grade de 4 px, cinco tamanhos de fonte), e os textos de apoio usam a cor do tema, legíveis também no tema escuro. Continua tudo do DRX da 1.2.0-dev.2."
 }

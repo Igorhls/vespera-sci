@@ -22,6 +22,7 @@ from vespera.config.presets import (
     PRESETS_DISPERSAO,
     PRESETS_LINHAS,
 )
+from vespera.gui.design import Esp, Fonte
 from vespera.gui.icons import get_icon
 
 
@@ -39,19 +40,19 @@ class TemplatesGalleryDialog(QDialog):
 
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 16, 16, 16)
-        root.setSpacing(12)
+        root.setContentsMargins(Esp.L, Esp.L, Esp.L, Esp.L)
+        root.setSpacing(Esp.M)
 
         header = QVBoxLayout()
-        header.setSpacing(4)
+        header.setSpacing(Esp.XS)
         lbl_tit = QLabel("<b>Galeria de Modelos Prontos e Presets Experimentais</b>")
-        lbl_tit.setStyleSheet("font-size: 16px;")
+        lbl_tit.setStyleSheet(f"font-size: {Fonte.SUBTITULO}px;")
         lbl_sub = QLabel(
             "Selecione um modelo abaixo para inicializar seu projeto com dados reais de pesquisa, "
             "configurações estéticas pré-calibradas e formatação acadêmica."
         )
         lbl_sub.setWordWrap(True)
-        lbl_sub.setStyleSheet("color: #64748b; font-size: 12px;")
+        lbl_sub.setObjectName("textoSuave")
         header.addWidget(lbl_tit)
         header.addWidget(lbl_sub)
         root.addLayout(header)
@@ -115,8 +116,8 @@ class TemplatesGalleryDialog(QDialog):
 
         container = QWidget()
         layout = QVBoxLayout(container)
-        layout.setContentsMargins(8, 8, 8, 8)
-        layout.setSpacing(10)
+        layout.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        layout.setSpacing(Esp.M)
 
         lbl_desc = QLabel(f"<span style='color: #64748b; font-size: 11.5px;'>{descricao_aba}</span>")
         lbl_desc.setWordWrap(True)
@@ -126,13 +127,13 @@ class TemplatesGalleryDialog(QDialog):
             card = QFrame()
             card.setObjectName("cardPanel")
             c_layout = QHBoxLayout(card)
-            c_layout.setContentsMargins(12, 10, 12, 10)
-            c_layout.setSpacing(12)
+            c_layout.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+            c_layout.setSpacing(Esp.M)
 
             info = QVBoxLayout()
-            info.setSpacing(3)
+            info.setSpacing(Esp.XS)
             lbl_nome = QLabel(f"<b>{nome}</b>")
-            lbl_nome.setStyleSheet("font-size: 13px;")
+            lbl_nome.setStyleSheet(f"font-size: {Fonte.CORPO}px;")
 
             desc_extra = dados.get("titulo_grafico") or dados.get("rotulo_y") or ""
             qtd_pontos = len(dados.get("df", []))

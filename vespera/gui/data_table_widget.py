@@ -44,6 +44,7 @@ from vespera.core.sanitizer import (
     sanitizar_dados_dispersao,
     sanitizar_dados_tabela,
 )
+from vespera.gui.design import Esp, Fonte
 from vespera.gui.icons import get_icon
 
 
@@ -107,7 +108,8 @@ class DataTableWidget(QWidget):
         super().__init__(parent)
         self._updating_ui = False
         self.tipo_grafico = "linhas"
-        self.setMinimumWidth(500)
+        # Sem largura mínima própria: o painel da esquerda pode ter 300 px, e um mínimo maior aqui
+        # fazia a tabela passar da borda e ficar escondida embaixo da área do gráfico.
 
         # Pilhas de histórico para Desfazer / Refazer
         self._undo_stack = []
@@ -125,8 +127,8 @@ class DataTableWidget(QWidget):
 
     def _build_ui(self):
         root_layout = QVBoxLayout(self)
-        root_layout.setContentsMargins(6, 6, 6, 6)
-        root_layout.setSpacing(6)
+        root_layout.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        root_layout.setSpacing(Esp.S)
 
         # Sistema de Abas Principal da Área de Dados
         self.tabs = QTabWidget()
@@ -139,16 +141,16 @@ class DataTableWidget(QWidget):
         # ===================================================================
         tab_dados = QWidget()
         layout_dados = QVBoxLayout(tab_dados)
-        layout_dados.setContentsMargins(8, 8, 8, 8)
-        layout_dados.setSpacing(8)
+        layout_dados.setContentsMargins(Esp.S, Esp.S, Esp.S, Esp.S)
+        layout_dados.setSpacing(Esp.S)
 
         # 1. Card Superior Compacto de Metadados
         meta_card = QFrame()
         meta_card.setObjectName("cardPanel")
         grid_meta = QGridLayout(meta_card)
-        grid_meta.setContentsMargins(10, 8, 10, 8)
-        grid_meta.setHorizontalSpacing(8)
-        grid_meta.setVerticalSpacing(6)
+        grid_meta.setContentsMargins(Esp.M, Esp.S, Esp.M, Esp.S)
+        grid_meta.setHorizontalSpacing(Esp.S)
+        grid_meta.setVerticalSpacing(Esp.S)
         grid_meta.setColumnStretch(1, 1)
         grid_meta.setColumnStretch(3, 1)
 
@@ -204,7 +206,7 @@ class DataTableWidget(QWidget):
         grid_meta.addWidget(QLabel("Limites Y"), 2, 0)
         lim_y_layout = QHBoxLayout()
         lim_y_layout.setContentsMargins(0, 0, 0, 0)
-        lim_y_layout.setSpacing(6)
+        lim_y_layout.setSpacing(Esp.S)
         self.spn_min_y.setToolTip("Mínimo do eixo Y")
         self.spn_max_y.setToolTip("Máximo do eixo Y")
         lim_y_layout.addWidget(self.spn_min_y, 1)
@@ -247,7 +249,7 @@ class DataTableWidget(QWidget):
         self.widget_lim_x = QWidget()
         lim_x_layout = QHBoxLayout(self.widget_lim_x)
         lim_x_layout.setContentsMargins(0, 0, 0, 0)
-        lim_x_layout.setSpacing(6)
+        lim_x_layout.setSpacing(Esp.S)
         self.spn_min_x.setToolTip("Mínimo do eixo X")
         self.spn_max_x.setToolTip("Máximo do eixo X")
         lim_x_layout.addWidget(self.spn_min_x, 1)
@@ -270,9 +272,9 @@ class DataTableWidget(QWidget):
         self.grp_rotulos_barras = QFrame()
         self.grp_rotulos_barras.setObjectName("cardPanel")
         rb_layout = QGridLayout(self.grp_rotulos_barras)
-        rb_layout.setContentsMargins(10, 6, 10, 6)
-        rb_layout.setHorizontalSpacing(6)
-        rb_layout.setVerticalSpacing(6)
+        rb_layout.setContentsMargins(Esp.M, Esp.S, Esp.M, Esp.S)
+        rb_layout.setHorizontalSpacing(Esp.S)
+        rb_layout.setVerticalSpacing(Esp.S)
         rb_layout.setColumnStretch(1, 1)
         rb_layout.setColumnStretch(3, 1)
 
@@ -305,7 +307,7 @@ class DataTableWidget(QWidget):
 
         # 3. Barra de Ferramentas da Tabela: ícones agrupados (linhas | séries | histórico | ajustes)
         hl_table_btns = QHBoxLayout()
-        hl_table_btns.setSpacing(4)
+        hl_table_btns.setSpacing(Esp.XS)
 
         def _ferramenta(icone, dica, slot):
             btn = QPushButton()
@@ -376,28 +378,28 @@ class DataTableWidget(QWidget):
         # ===================================================================
         tab_stats = QWidget()
         layout_stats = QVBoxLayout(tab_stats)
-        layout_stats.setContentsMargins(12, 12, 12, 12)
-        layout_stats.setSpacing(10)
+        layout_stats.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+        layout_stats.setSpacing(Esp.M)
 
         lbl_stats_head = QLabel("<b>Sumário Estatístico Descritivo das Medições</b>")
-        lbl_stats_head.setStyleSheet("font-size: 14px;")
+        lbl_stats_head.setStyleSheet(f"font-size: {Fonte.SUBTITULO}px;")
         layout_stats.addWidget(lbl_stats_head)
 
         lbl_stats_sub = QLabel(
             "Métricas calculadas em tempo real com base nos valores preenchidos na matriz de dados."
         )
-        lbl_stats_sub.setStyleSheet("color: #64748b; font-size: 11.5px;")
+        lbl_stats_sub.setObjectName("textoSuave")
         layout_stats.addWidget(lbl_stats_sub)
 
         self.card_stats_container = QFrame()
         self.card_stats_container.setObjectName("cardPanel")
         stats_box_layout = QVBoxLayout(self.card_stats_container)
-        stats_box_layout.setContentsMargins(14, 14, 14, 14)
+        stats_box_layout.setContentsMargins(Esp.L, Esp.L, Esp.L, Esp.L)
 
         self.lbl_stats = QLabel("Sem dados numéricos na tabela.")
         self.lbl_stats.setWordWrap(True)
         self.lbl_stats.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.lbl_stats.setStyleSheet("font-size: 13px; line-height: 1.6;")
+        self.lbl_stats.setStyleSheet(f"font-size: {Fonte.CORPO}px; line-height: 1.6;")
         stats_box_layout.addWidget(self.lbl_stats)
 
         layout_stats.addWidget(self.card_stats_container)
@@ -416,18 +418,18 @@ class DataTableWidget(QWidget):
         # ===================================================================
         tab_calc = QWidget()
         layout_calc = QVBoxLayout(tab_calc)
-        layout_calc.setContentsMargins(12, 12, 12, 12)
-        layout_calc.setSpacing(10)
+        layout_calc.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+        layout_calc.setSpacing(Esp.M)
 
         lbl_calc_head = QLabel("<b>Calculadora de Média e Desvio Padrão Amostral</b>")
-        lbl_calc_head.setStyleSheet("font-size: 14px;")
+        lbl_calc_head.setStyleSheet(f"font-size: {Fonte.SUBTITULO}px;")
         layout_calc.addWidget(lbl_calc_head)
 
         lbl_calc_sub = QLabel(
             "Digite ou cole números avulsos separados por espaço, vírgula ou ponto-e-vírgula para obter Média e Desvio Padrão (s)."
         )
         lbl_calc_sub.setWordWrap(True)
-        lbl_calc_sub.setStyleSheet("color: #64748b; font-size: 11.5px;")
+        lbl_calc_sub.setObjectName("textoSuave")
         layout_calc.addWidget(lbl_calc_sub)
 
         self.txt_calc_input = QLineEdit()
@@ -439,10 +441,10 @@ class DataTableWidget(QWidget):
         calc_result_card = QFrame()
         calc_result_card.setObjectName("cardPanel")
         crc_layout = QVBoxLayout(calc_result_card)
-        crc_layout.setContentsMargins(14, 14, 14, 14)
+        crc_layout.setContentsMargins(Esp.L, Esp.L, Esp.L, Esp.L)
 
         self.lbl_calc_result = QLabel("Digite ao menos 2 valores acima para calcular.")
-        self.lbl_calc_result.setStyleSheet("font-size: 13px; font-weight: 500;")
+        self.lbl_calc_result.setStyleSheet(f"font-size: {Fonte.CORPO}px; font-weight: 500;")
         self.lbl_calc_result.setTextInteractionFlags(Qt.TextSelectableByMouse)
         crc_layout.addWidget(self.lbl_calc_result)
         layout_calc.addWidget(calc_result_card)
@@ -455,11 +457,11 @@ class DataTableWidget(QWidget):
         # ===================================================================
         tab_paste = QWidget()
         layout_paste = QVBoxLayout(tab_paste)
-        layout_paste.setContentsMargins(12, 12, 12, 12)
-        layout_paste.setSpacing(10)
+        layout_paste.setContentsMargins(Esp.M, Esp.M, Esp.M, Esp.M)
+        layout_paste.setSpacing(Esp.M)
 
         lbl_paste_head = QLabel("<b>Importar Bloco de Dados do Excel (Ctrl+C ➔ Ctrl+V)</b>")
-        lbl_paste_head.setStyleSheet("font-size: 14px;")
+        lbl_paste_head.setStyleSheet(f"font-size: {Fonte.SUBTITULO}px;")
         layout_paste.addWidget(lbl_paste_head)
 
         lbl_paste_sub = QLabel(
@@ -467,7 +469,7 @@ class DataTableWidget(QWidget):
             "Vírgulas decimais brasileiras e números inteiros colados são corrigidos automaticamente."
         )
         lbl_paste_sub.setWordWrap(True)
-        lbl_paste_sub.setStyleSheet("color: #64748b; font-size: 11.5px;")
+        lbl_paste_sub.setObjectName("textoSuave")
         layout_paste.addWidget(lbl_paste_sub)
 
         hl_dest = QHBoxLayout()

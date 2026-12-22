@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from vespera.gui.design import Esp
 from vespera.gui.icons import get_icon
 from vespera.gui.styles import ACCENT
 
@@ -40,8 +41,8 @@ class CartaoTipo(QPushButton):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(16, 14, 16, 14)
-        layout.setSpacing(14)
+        layout.setContentsMargins(Esp.L, Esp.L, Esp.L, Esp.L)
+        layout.setSpacing(Esp.L)
 
         selo = QLabel()
         selo.setObjectName("seloTipo")
@@ -51,7 +52,7 @@ class CartaoTipo(QPushButton):
         layout.addWidget(selo)
 
         textos = QVBoxLayout()
-        textos.setSpacing(2)
+        textos.setSpacing(Esp.XXS)
         lbl_nome = QLabel(nome)
         lbl_nome.setObjectName("tituloCartao")
         lbl_desc = QLabel(descricao)
@@ -86,7 +87,7 @@ class TelaInicial(QScrollArea):
         self.setWidget(conteudo)
 
         externo = QHBoxLayout(conteudo)
-        externo.setContentsMargins(24, 32, 24, 32)
+        externo.setContentsMargins(Esp.XL, Esp.XXL, Esp.XL, Esp.XXL)
         externo.addStretch(1)
 
         coluna = QWidget()
@@ -97,17 +98,17 @@ class TelaInicial(QScrollArea):
 
         principal = QHBoxLayout(coluna)
         principal.setContentsMargins(0, 0, 0, 0)
-        principal.setSpacing(32)
+        principal.setSpacing(Esp.XXL)
 
         # ---------------- Coluna principal: aviso de versão + novo gráfico ----------------
         esquerda = QVBoxLayout()
-        esquerda.setSpacing(10)
+        esquerda.setSpacing(Esp.M)
 
         self.aviso_atualizacao = QFrame()
         self.aviso_atualizacao.setObjectName("avisoAtualizacao")
         aviso_layout = QHBoxLayout(self.aviso_atualizacao)
-        aviso_layout.setContentsMargins(14, 10, 10, 10)
-        aviso_layout.setSpacing(10)
+        aviso_layout.setContentsMargins(Esp.L, Esp.M, Esp.M, Esp.M)
+        aviso_layout.setSpacing(Esp.M)
         icone_aviso = QLabel()
         icone_aviso.setPixmap(get_icon("download", color=ACCENT, size=16).pixmap(16, 16))
         aviso_layout.addWidget(icone_aviso)
@@ -134,7 +135,7 @@ class TelaInicial(QScrollArea):
         esquerda.addSpacing(10)
 
         grade = QGridLayout()
-        grade.setSpacing(12)
+        grade.setSpacing(Esp.M)
         self.cartoes = {}
         for i, (tipo, nome, icone, descricao) in enumerate(TIPOS_GRAFICO):
             cartao = CartaoTipo(nome, icone, descricao)
@@ -145,7 +146,7 @@ class TelaInicial(QScrollArea):
 
         esquerda.addSpacing(16)
         atalhos = QHBoxLayout()
-        atalhos.setSpacing(8)
+        atalhos.setSpacing(Esp.S)
         for texto, icone, sinal in (
             ("Modelos com dados de exemplo", "wand", self.abrirModelos),
             ("Abrir arquivo...", "folder", self.abrirArquivo),
@@ -163,7 +164,7 @@ class TelaInicial(QScrollArea):
 
         # ---------------- Coluna lateral: continuar e recentes ----------------
         direita = QVBoxLayout()
-        direita.setSpacing(10)
+        direita.setSpacing(Esp.M)
 
         self.btn_continuar = QPushButton()
         self.btn_continuar.setObjectName("btnPrimary")
@@ -202,7 +203,7 @@ class TelaInicial(QScrollArea):
             vazio = QLabel("Os projetos que você salvar aparecem aqui.")
             vazio.setObjectName("textoSuave")
             vazio.setWordWrap(True)
-            vazio.setContentsMargins(14, 12, 14, 12)
+            vazio.setContentsMargins(Esp.L, Esp.M, Esp.L, Esp.M)
             self._layout_recentes.addWidget(vazio)
             return
         for nome, detalhe in recentes:
@@ -211,8 +212,8 @@ class TelaInicial(QScrollArea):
             botao.setCursor(Qt.PointingHandCursor)
             botao.setAccessibleName(f"Abrir {nome}")
             linhas = QVBoxLayout(botao)
-            linhas.setContentsMargins(14, 10, 14, 10)
-            linhas.setSpacing(1)
+            linhas.setContentsMargins(Esp.L, Esp.M, Esp.L, Esp.M)
+            linhas.setSpacing(Esp.XXS)
             lbl_nome = QLabel(nome)
             lbl_nome.setObjectName("tituloRecente")
             lbl_det = QLabel(detalhe)
