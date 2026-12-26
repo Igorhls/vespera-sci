@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vespera Sci — gráficos científicos prontos para publicação</title>
-<meta name="description" content="Vespera Sci: estúdio desktop livre para gráficos científicos (linhas, barras com desvio padrão, dispersão com regressão e IC 95%, boxplot), com exportação em PNG 300 DPI, TIFF 600 DPI, PDF e SVG.">
+<title>Vespera Sci: gráficos científicos sem programar</title>
+<meta name="description" content="Programa livre para Windows e macOS que faz gráficos de linhas, barras com desvio padrão, dispersão com regressão e boxplot, e exporta em PNG, TIFF, PDF e SVG.">
 <meta property="og:title" content="Vespera Sci">
-<meta property="og:description" content="Gráficos científicos prontos para publicação, 100% local e offline.">
+<meta property="og:description" content="Gráficos científicos a partir da sua planilha, sem programar e sem internet.">
 <meta property="og:image" content="img/telas/editor_dispersao.png">
 <link rel="icon" type="image/png" href="img/app_icon.png">
 <link rel="stylesheet" href="estilo.css">
@@ -34,7 +34,7 @@
     <div>
       <p class="selo">Livre e de código aberto · Windows e macOS</p>
       <h1>Gráficos científicos prontos para publicação, sem programar.</h1>
-      <p class="lead">Cole os dados do Excel, escolha o tipo de gráfico e exporte uma figura no padrão dos periódicos e da ABNT. Média e desvio padrão, regressão com R² e intervalo de confiança, boxplot: tudo local, offline e com seus dados no seu computador.</p>
+      <p class="lead">Cole os dados do Excel, escolha o tipo de gráfico e exporte a figura em PDF, SVG, PNG ou TIFF. O programa calcula média, desvio padrão, regressão e quartis, funciona sem internet e não envia seus dados a lugar nenhum.</p>
       <div class="acoes">
         <a class="botao" href="#download">Baixar o Vespera Sci</a>
         <a class="botao botao-secundario" href="#galeria">Ver exemplos</a>
@@ -42,7 +42,7 @@
       <p class="nota">Versão estável atual: <a href="https://github.com/Igorhls/vespera-sci/releases/latest">ver na página de releases</a></p>
     </div>
     <a class="hero-imagem" href="img/telas/editor_dispersao.png">
-      <img src="img/telas/editor_dispersao.png" alt="Editor do Vespera Sci com um gráfico de dispersão, reta de regressão, equação e banda de confiança de 95%" width="1920" height="1009">
+      <img src="img/telas/editor_dispersao.png" alt="Editor do Vespera Sci com um gráfico de dispersão, a reta de regressão e a tabela de dados" width="1920" height="1009">
     </a>
   </div>
 </section>
@@ -50,7 +50,7 @@
 <section id="recursos" class="secao">
   <div class="conteudo">
     <h2>O que ele faz</h2>
-    <p class="subtitulo">Quatro tipos de gráfico pensados para dados de pesquisa, com a estatística feita do jeito certo, e o primeiro módulo para dados de laboratório: difração de raios X.</p>
+    <p class="subtitulo">Quatro tipos de gráfico e, na versão de testes, o primeiro módulo para dados de laboratório: difração de raios X.</p>
     <div class="cartoes">
       <article class="cartao">
         <h3>Linhas</h3>
@@ -74,7 +74,7 @@
       </article>
       <article class="cartao cartao-largo">
         <h3>Difração de raios X (DRX) <small>novo · versão de testes</small></h3>
-        <p>Arraste o arquivo do difratômetro (Shimadzu .RAW/.txt, .xrdml, .xy, .csv) e o .cif da fase: sai o difratograma pronto para o artigo, com as amostras empilhadas e os picos marcados com os índices (hkl). Também grava o arquivo limpo que o MAUD abre direto.</p>
+        <p>Arraste o arquivo do difratômetro (Shimadzu .RAW/.txt, .xrdml, .xy, .csv) e o .cif da fase: o Vespera monta o difratograma com as amostras empilhadas e os picos marcados com os índices (hkl). Também grava o arquivo limpo que o MAUD abre direto.</p>
       </article>
     </div>
 
@@ -113,7 +113,7 @@
 <section id="galeria" class="secao secao-alternada">
   <div class="conteudo">
     <h2>Galeria</h2>
-    <p class="subtitulo">Figuras exportadas pelo próprio Vespera Sci a partir dos modelos de exemplo. Clique para abrir o SVG vetorial em tamanho real.</p>
+    <p class="subtitulo">Figuras exportadas pelo Vespera Sci com dados de exemplo. Clique para abrir o SVG.</p>
     <div class="galeria">
       <figure>
         <a href="img/galeria/drx_ceo2.svg"><img src="img/galeria/drx_ceo2.png" alt="Dois difratogramas de óxido de cério empilhados, com as posições dos picos da fase CeO2 marcadas e os índices hkl sobre os picos" loading="lazy"></a>
@@ -154,7 +154,7 @@
 <section id="telas" class="secao">
   <div class="conteudo">
     <h2>A interface</h2>
-    <p class="subtitulo">A figura fica com a maior parte da tela. Uma coluna de ícones à esquerda abre os dados, a estatística e a calculadora; as propriedades abrem quando você clica no eixo, na legenda ou numa série. A figura na tela é exatamente a que vai para o arquivo.</p>
+    <p class="subtitulo">A figura fica com a maior parte da tela. Uma coluna de ícones à esquerda abre os dados, a estatística e a calculadora; as propriedades abrem quando você clica no eixo, na legenda ou numa série. A figura exportada é igual à da tela.</p>
     <div class="telas">
       <figure class="tela-larga">
         <a href="img/telas/editor_barras.png"><img src="img/telas/editor_barras.png" alt="Editor no tema claro com gráfico de barras, tabela de dados e painel de propriedades" loading="lazy"></a>
@@ -214,15 +214,15 @@ pip install -r requirements.txt
 python main.py</code></pre>
       </div>
     </div>
-    <p class="aviso">Está na versão 1.0.0 do aplicativo instalado? Atualize manualmente uma vez seguindo <a href="https://github.com/Igorhls/vespera-sci#53-atualizações">estas instruções</a>; depois disso as atualizações chegam sozinhas.</p>
+    <p class="aviso">Está na versão 1.0.0 do aplicativo instalado? Atualize manualmente uma vez seguindo <a href="https://github.com/Igorhls/vespera-sci#atualizações">estas instruções</a>; depois disso as atualizações chegam sozinhas.</p>
   </div>
 </section>
 
 <section id="roteiro" class="secao">
   <div class="conteudo">
     <h2>Para onde vamos</h2>
-    <p class="subtitulo">O Vespera Sci está deixando de ser só um programa de gráficos para virar um estúdio de dados acadêmicos: abrir o arquivo do equipamento do laboratório e sair com o gráfico e a tabela do artigo. O modelo é o QGIS, com instalador, painéis e complementos.</p>
-    <p class="estados"><span class="etiqueta">pronto</span> já está no programa <span class="etiqueta etiqueta-andamento">em andamento</span> sendo feito agora <span class="etiqueta etiqueta-planejado">planejado</span> decidido, ainda não começou</p>
+    <p class="subtitulo">O plano é que o Vespera também abra os arquivos dos equipamentos de laboratório e entregue a figura e a tabela do artigo. A referência de programa livre é o QGIS.</p>
+    <p class="estados"><span class="etiqueta">pronto</span> já está no programa <span class="etiqueta etiqueta-andamento">em andamento</span> sendo feito agora <span class="etiqueta etiqueta-planejado">planejado</span> ainda não começou</p>
     <ol class="fases">
       <li class="fase">
         <div class="fase-cabeca">
@@ -230,7 +230,7 @@ python main.py</code></pre>
           <h3>A base</h3>
         </div>
         <ul class="fase-itens">
-          <li><strong>Biblioteca Python e linha de comando.</strong> <span class="etiqueta">pronto · versão Dev</span><br>Gerar figuras em scripts ou com o comando <code>vespera</code>, muitas de uma vez, iguais às da janela.</li>
+          <li><strong>Biblioteca Python e linha de comando.</strong> <span class="etiqueta">pronto · versão Dev</span><br>Gerar figuras por script ou com o comando <code>vespera</code>, inclusive muitas de uma vez.</li>
         </ul>
       </li>
       <li class="fase">
@@ -239,9 +239,9 @@ python main.py</code></pre>
           <h3>Dados de laboratório</h3>
         </div>
         <ul class="fase-itens">
-          <li><strong>Difração de raios X (DRX).</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>Abrir difratogramas (Shimadzu, PANalytical, texto), marcar as fases a partir de arquivos CIF e preparar o arquivo para o MAUD. Depois, montar sozinho o gráfico de Rietveld e a tabela de resultados a partir da saída do MAUD.</li>
+          <li><strong>Difração de raios X (DRX).</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>Na versão de testes já abre difratogramas (Shimadzu, PANalytical, texto), marca as fases a partir do CIF e prepara o arquivo para o MAUD. Falta montar o gráfico de Rietveld e a tabela com o que o MAUD exporta.</li>
           <li><strong>Ferramenta de tabelas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Montar tabelas formatadas e exportar para Excel, imagem ou no formato de artigo, a partir dos mesmos dados do gráfico.</li>
-          <li><strong>Arraste o arquivo e receba uma sugestão.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>O Vespera reconhece o tipo de dado e sugere o gráfico ou a análise certa. Já funciona com planilhas, difratogramas e CIF; cada módulo novo ensina mais um tipo de arquivo.</li>
+          <li><strong>Arraste o arquivo e receba uma sugestão.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>Já funciona com planilhas, difratogramas e CIF. Cada técnica nova acrescenta os seus formatos.</li>
           <li><strong>Fluorescência de raios X (FRX).</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Composição química em óxidos, com tabela e gráficos de composição por amostra.</li>
           <li><strong>Outras técnicas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>FTIR e Raman, UV-Vis, análise térmica (TGA/DSC), adsorção de gases (BET) e granulometria.</li>
         </ul>
@@ -249,22 +249,22 @@ python main.py</code></pre>
       <li class="fase">
         <div class="fase-cabeca">
           <span class="fase-numero">Etapa 3</span>
-          <h3>Um programa completo, como o QGIS</h3>
+          <h3>Programa completo</h3>
         </div>
         <ul class="fase-itens">
           <li><strong>Instalador para Windows.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Assistente de instalação, atalhos, arquivos .vespera abrindo com duplo clique e desinstalador, no lugar do .zip.</li>
-          <li><strong>Interface em painéis.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>Já pronto: coluna de ícones que abre cada painel sob demanda, com o gráfico ocupando o resto. Depois: painéis móveis com o arranjo salvo e vários conjuntos de dados no mesmo projeto.</li>
-          <li><strong>Integração com o QGIS.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>O motor do Vespera já roda dentro do QGIS. Falta o plugin "Enviar ao Vespera", que leva a tabela de uma camada direto para o gráfico.</li>
+          <li><strong>Interface em painéis.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>A coluna de ícones que abre cada painel está pronta. Faltam painéis móveis, com o arranjo salvo, e vários conjuntos de dados no mesmo projeto.</li>
+          <li><strong>Integração com o QGIS.</strong> <span class="etiqueta etiqueta-andamento">em andamento</span><br>O código do Vespera já roda dentro do QGIS. Falta o plugin que leva a tabela de uma camada direto para o gráfico.</li>
         </ul>
       </li>
       <li class="fase">
         <div class="fase-cabeca">
           <span class="fase-numero">Etapa 4</span>
-          <h3>Cara própria e aprendizado</h3>
+          <h3>Identidade e videoaulas</h3>
         </div>
         <ul class="fase-itens">
           <li><strong>Identidade visual própria.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Cores, ícones e arte do programa e do site a partir da logo do Vespera.</li>
-          <li><strong>Videoaulas curtas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Vídeos de poucos minutos, um por tarefa, gravados quando a nova interface estiver estável.</li>
+          <li><strong>Videoaulas curtas.</strong> <span class="etiqueta etiqueta-planejado">planejado</span><br>Uma tarefa por vídeo, quando a interface parar de mudar.</li>
         </ul>
       </li>
       <li class="fase">
@@ -277,7 +277,7 @@ python main.py</code></pre>
         </ul>
       </li>
     </ol>
-    <p class="nota">Detalhes de cada etapa, com o motivo e o que vem antes: <a href="https://github.com/Igorhls/vespera-sci/blob/main/docs/ROTEIRO.md">roteiro completo</a>. Tem um formato de arquivo ou uma técnica que gostaria de ver no Vespera? <a href="https://github.com/Igorhls/vespera-sci/issues">Conte para a gente</a>.</p>
+    <p class="nota">Detalhes no <a href="https://github.com/Igorhls/vespera-sci/blob/main/docs/ROTEIRO.md">roteiro completo</a>. Seu equipamento gera um formato que o Vespera não abre? <a href="https://github.com/Igorhls/vespera-sci/issues">Abra uma issue</a>.</p>
   </div>
 </section>
 

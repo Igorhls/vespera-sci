@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vespera-sci"
 version = "1.2.0.dev5"
-description = "Gráficos científicos prontos para publicação: aplicativo desktop, biblioteca Python e linha de comando."
+description = "Gráficos científicos a partir de planilhas e dados de laboratório: programa, biblioteca Python e linha de comando."
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.10"
