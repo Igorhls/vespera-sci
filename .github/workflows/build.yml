@@ -216,21 +216,15 @@ jobs:
           prerelease: false
           make_latest: true
           body: |
-            ## ${{ env.TITULO }} — Estúdio Científico de Dados e Gráficos
+            | Sistema | Arquivo |
+            |---|---|
+            | Windows 10 e 11 (64 bits) | [VesperaSci-Windows-x64.zip](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/VesperaSci-Windows-x64.zip) |
+            | macOS, Apple Silicon | [VesperaSci-macOS-AppleSilicon-arm64.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/VesperaSci-macOS-AppleSilicon-arm64.dmg) |
+            | macOS, Intel | [VesperaSci-macOS-Intel-x86_64.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/VesperaSci-macOS-Intel-x86_64.dmg) |
 
-            Ferramenta desktop para geração de gráficos científicos e relatórios analíticos nos padrões acadêmicos internacionais e ABNT.
+            No Windows, extraia o `.zip` e abra `VesperaSci.exe`. No macOS, arraste o app para Applications e, na primeira vez, clique com o botão direito e escolha Abrir.
 
-            ### Instaladores Disponíveis para Download:
-            * **Windows (64-bit)**: [`VesperaSci-Windows-x64.zip`](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/VesperaSci-Windows-x64.zip) (Extraia o arquivo .zip e execute o `VesperaSci.exe`)
-            * **macOS Apple Silicon (M1/M2/M3/M4)**: [`VesperaSci-macOS-AppleSilicon-arm64.dmg`](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/VesperaSci-macOS-AppleSilicon-arm64.dmg)
-            * **macOS Intel (x86_64)**: [`VesperaSci-macOS-Intel-x86_64.dmg`](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/VesperaSci-macOS-Intel-x86_64.dmg)
-
-            Cada arquivo tem seu SHA-256 publicado pelo GitHub; o atualizador do app confere esse hash antes de instalar.
-
-            ---
-            ### Instruções de Instalação no macOS:
-            1. Abra o arquivo `.dmg` baixado e arraste o **Vespera Sci** para a pasta **Applications**.
-            2. Na primeira inicialização, clique com o **botão direito > Abrir** (ou acesse *Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim*).
+            O GitHub mostra o SHA-256 de cada arquivo, e o atualizador do programa confere esse valor antes de instalar.
           files: |
             release_assets/VesperaSci-Windows-x64/*
             release_assets/VesperaSci-macOS-AppleSilicon-arm64/*
